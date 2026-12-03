@@ -87,4 +87,5 @@ object Repositories : KoinComponent {
     val reports: ReportRepository get() = get()
     val reportData: ReportDataRepository get() = get()
     val preferences: PreferencesManager get() = get()
+    val credentials: CredentialsManager get() = get()
 }
