@@ -42,6 +42,5 @@ final class AppDependencies {
     var reportRepository: any ReportRepository { Repositories.shared.reports }
     var reportDataRepository: any ReportDataRepository { Repositories.shared.reportData }
     let reportPipeline = ReportPipeline()
-    // Shared exposes no credentials accessor yet; Settings shows no active site until it does.
-    let activeSiteUrl: String? = nil
+    var activeSiteUrl: String? { Repositories.shared.credentials.getSiteUrl() }
 }
