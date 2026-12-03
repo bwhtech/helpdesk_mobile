@@ -34,3 +34,5 @@ targets:
           - CFBundleURLName: io.github.kaulith.helpdeskanalytics
             CFBundleURLSchemes: [helpdesk]
         UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [io.github.kaulith.helpdeskanalytics.refresh]

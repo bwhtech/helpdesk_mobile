@@ -5,6 +5,7 @@ import SwiftUI
 struct HelpdeskApp: App {
     @State private var dependencies: AppDependencies
     @State private var themePreferences: ThemePreferences
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         KoinIos.shared.start()
@@ -20,6 +21,12 @@ struct HelpdeskApp: App {
                 .helpdeskTheme(themeMode: themePreferences.themeMode, colorSchemeKey: themePreferences.colorSchemeKey)
                 .task { await themePreferences.observeThemeMode() }
                 .task { await themePreferences.observeColorScheme() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { TicketSync.schedule() }
+        }
+        .backgroundTask(.appRefresh(TicketSync.taskIdentifier)) {
+            await TicketSync.run()
         }
     }
 }
