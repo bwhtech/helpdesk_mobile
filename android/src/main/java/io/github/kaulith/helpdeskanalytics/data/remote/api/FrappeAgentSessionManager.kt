@@ -4,16 +4,12 @@ import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsMan
 import io.github.kaulith.helpdeskanalytics.data.local.preferences.PreferencesManager
 import io.github.kaulith.helpdeskanalytics.util.Result
 import kotlinx.coroutines.flow.first
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
-import okhttp3.MediaType.Companion.toMediaType
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import io.ktor.client.HttpClient
 
 class FrappeAgentSessionManager(
     private val credentialsManager: CredentialsManager,
     private val preferencesManager: PreferencesManager,
-    private val httpClient: OkHttpClient
+    private val httpClient: HttpClient
 ) : AgentSessionManager {
     private val activeAgentEmail: String?
         get() = credentialsManager.getActiveAgentEmail()
@@ -68,15 +64,10 @@ class FrappeAgentSessionManager(
         }
     }
 
-    // A bare Retrofit with no auth interceptor; minting passes the session token explicitly.
+    // A bare client with no auth plugin; minting passes the session token explicitly.
     private fun buildService(): FrappeApiService {
         val baseUrl = credentialsManager.siteBaseUrl()
             ?: throw IllegalStateException("No site URL configured")
-        return Retrofit.Builder()
-            .baseUrl(baseUrl)
-            .client(httpClient)
-            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(FrappeApiService::class.java)
+        return KtorFrappeApiService(httpClient, baseUrl)
     }
 }

@@ -32,6 +32,13 @@ kotlin {
             api("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
             api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+            api("io.ktor:ktor-client-core:3.6.2")
+        }
+        androidMain.dependencies {
+            api("io.ktor:ktor-client-okhttp:3.6.2")
+        }
+        iosMain.dependencies {
+            api("io.ktor:ktor-client-darwin:3.6.2")
         }
     }
 }

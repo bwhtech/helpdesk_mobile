@@ -7,6 +7,7 @@ import io.github.kaulith.helpdeskanalytics.testing.credentialsManager
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import io.github.kaulith.helpdeskanalytics.di.apiHttpClient
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -31,7 +32,7 @@ class NotificationApiClientTest {
         site.start()
         val credentials = credentialsManager(ApplicationProvider.getApplicationContext<Application>())
         credentials.saveCredentials(site.url("/").toString(), "key", "secret")
-        val httpClient = OkHttpClient()
+        val httpClient = apiHttpClient(OkHttpClient())
         val client = NotificationApiClient(credentials, OAuthClient(credentials, httpClient), httpClient)
 
         client.service.registerDevice(RegisterDeviceRequest("fcm-token", "rahul.agrawal@frappe.io"))
@@ -47,7 +48,7 @@ class NotificationApiClientTest {
         site.start()
         val credentials = credentialsManager(ApplicationProvider.getApplicationContext<Application>())
         credentials.saveCredentials(site.url("/").toString(), "key", "secret")
-        val httpClient = OkHttpClient()
+        val httpClient = apiHttpClient(OkHttpClient())
         val client = NotificationApiClient(credentials, OAuthClient(credentials, httpClient), httpClient)
 
         assertEquals(false, client.hasPushApp())

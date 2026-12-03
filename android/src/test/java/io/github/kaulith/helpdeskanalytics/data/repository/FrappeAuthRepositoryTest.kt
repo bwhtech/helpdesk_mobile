@@ -14,6 +14,7 @@ import io.github.kaulith.helpdeskanalytics.testing.credentialsManager
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import io.github.kaulith.helpdeskanalytics.di.apiHttpClient
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,7 +39,7 @@ class FrappeAuthRepositoryTest {
         ProfileStore(context),
         FakeApiServiceProvider(service),
         PreferencesManager(context, ProfileStore(context)),
-        OAuthClient(credentials, OkHttpClient()),
+        OAuthClient(credentials, apiHttpClient(OkHttpClient())),
         deviceRegistration
     )
 

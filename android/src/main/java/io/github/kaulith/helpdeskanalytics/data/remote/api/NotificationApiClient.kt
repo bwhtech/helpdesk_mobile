@@ -3,12 +3,10 @@ package io.github.kaulith.helpdeskanalytics.data.remote.api
 import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
 import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.TokenAuthenticator
 import io.github.kaulith.helpdeskanalytics.util.Constants
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
-import okhttp3.MediaType.Companion.toMediaType
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.api.createClientPlugin
+import io.ktor.http.HttpHeaders
+import io.ktor.http.parseUrl
 
 /**
  * Talks to the helpdesk_push app on the Helpdesk site the app is signed in to,
@@ -20,7 +18,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 class NotificationApiClient(
     private val credentialsManager: CredentialsManager,
     private val oAuthClient: OAuthClient,
-    private val httpClient: OkHttpClient
+    private val httpClient: HttpClient
 ) {
     private var cachedBaseUrl: String? = null
     private var cachedService: NotificationApiService? = null
@@ -44,28 +42,24 @@ class NotificationApiClient(
         runCatching { PUSH_APP in service.getInstalledApps().message }.getOrNull()
 
     private fun buildService(baseUrl: String): NotificationApiService {
-        val client = httpClient.newBuilder()
-            .addInterceptor { chain ->
-                val builder = chain.request().newBuilder().header("Accept", "application/json")
+        val pushAuth = createClientPlugin("PushAuth") {
+            onRequest { request, _ ->
+                request.headers[HttpHeaders.Accept] = "application/json"
                 credentialsManager.getAuthToken()?.let { token ->
-                    val header = if (chain.request().url.host.equals(siteHost(), ignoreCase = true)) {
+                    val header = if (request.url.host.equals(siteHost(), ignoreCase = true)) {
                         TokenAuthenticator.AUTHORIZATION_HEADER
                     } else {
                         TokenAuthenticator.REMOTE_TOKEN_HEADER
                     }
-                    builder.header(header, token)
+                    request.headers[header] = token
                 }
-                chain.proceed(builder.build())
             }
-            .authenticator(TokenAuthenticator(credentialsManager, oAuthClient))
-            .build()
-
-        return Retrofit.Builder()
-            .baseUrl(baseUrl)
-            .client(client)
-            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(NotificationApiService::class.java)
+        }
+        val client = httpClient.config {
+            install(pushAuth)
+            install(TokenAuthenticator.plugin(credentialsManager, oAuthClient))
+        }
+        return KtorNotificationApiService(client, baseUrl)
     }
 
     private fun pushSiteUrl(): String =
@@ -73,7 +67,7 @@ class NotificationApiClient(
             ?.takeUnless { siteHost().equals(Constants.POLLED_SITE_HOST, ignoreCase = true) }
             ?: Constants.PUSH_BACKEND_URL
 
-    private fun siteHost(): String? = credentialsManager.siteBaseUrl()?.toHttpUrlOrNull()?.host
+    private fun siteHost(): String? = credentialsManager.siteBaseUrl()?.let { parseUrl(it)?.host }
 
     private companion object {
         const val PUSH_APP = "helpdesk_push"

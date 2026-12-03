@@ -14,117 +14,99 @@ import io.github.kaulith.helpdeskanalytics.data.remote.dto.TimelineDto
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.UpdateTicketRequest
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.UserApiKeyDto
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.UserDto
+import io.github.kaulith.helpdeskanalytics.data.remote.endpoint
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeRequest
+import io.github.kaulith.helpdeskanalytics.data.remote.jsonBody
+import io.ktor.client.HttpClient
+import io.ktor.http.HttpMethod
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.Header
-import retrofit2.http.POST
-import retrofit2.http.PUT
-import retrofit2.http.Path
-import retrofit2.http.Query
 
 interface FrappeApiService {
 
-    @GET("api/method/frappe.auth.get_logged_user")
     suspend fun getLoggedUser(): FrappeMethodResponse<String>
 
-    @GET("api/method/frappe.client.get_time_zone")
     suspend fun getTimeZone(): FrappeMethodResponse<TimeZoneDto>
 
-    @GET("api/resource/User/{email}")
-    suspend fun getUser(@Path("email") email: String): FrappeSingleResponse<UserDto>
+    suspend fun getUser(email: String): FrappeSingleResponse<UserDto>
 
-    @GET("api/resource/HD%20Ticket")
     suspend fun getTickets(
-        @Query("fields") fields: String = TICKET_FIELDS,
-        @Query("limit_page_length") limit: Int = 9999,
-        @Query("order_by") orderBy: String = "creation desc",
-        @Query("filters") filters: String? = null
+        fields: String = TICKET_FIELDS,
+        limit: Int = 9999,
+        orderBy: String = "creation desc",
+        filters: String? = null
     ): FrappeListResponse<TicketDto>
 
-    @GET("api/method/frappe.client.get_count")
     suspend fun getTicketCount(
-        @Query("doctype") doctype: String = "HD Ticket",
-        @Query("filters") filters: String
+        doctype: String = "HD Ticket",
+        filters: String
     ): FrappeMethodResponse<Int>
 
     // Grouped/aggregated ticket reports. Column names vary per query, so the rows
     // stay untyped. `limit_page_length` defaults to 20 server-side; 0 lifts it.
-    @GET("api/method/frappe.client.get_list")
     suspend fun getTicketSummary(
-        @Query("doctype") doctype: String = "HD Ticket",
-        @Query("fields") fields: String,
-        @Query("filters") filters: String? = null,
-        @Query("group_by") groupBy: String? = null,
-        @Query("order_by") orderBy: String? = null,
-        @Query("limit_page_length") limit: Int = 0
+        doctype: String = "HD Ticket",
+        fields: String,
+        filters: String? = null,
+        groupBy: String? = null,
+        orderBy: String? = null,
+        limit: Int = 0
     ): FrappeMethodResponse<List<JsonObject>>
 
-    @GET("api/resource/HD%20Ticket/{name}")
-    suspend fun getTicket(@Path("name") name: String): FrappeSingleResponse<TicketDto>
+    suspend fun getTicket(name: String): FrappeSingleResponse<TicketDto>
 
-    @PUT("api/resource/HD%20Ticket/{name}")
     suspend fun updateTicket(
-        @Path("name") name: String,
-        @Body request: UpdateTicketRequest
+        name: String,
+        request: UpdateTicketRequest
     ): FrappeSingleResponse<TicketDto>
 
     // Helpdesk's own endpoint for a ticket. Returns comments + communications
     // together, and runs server-side so it isn't blocked by the generic REST
     // permissions on the Communication doctype. Helpdesk develop removed
     // get_ticket_activities, and later dropped comments from get_one as well.
-    @GET("api/method/helpdesk.helpdesk.doctype.hd_ticket.api.get_one")
     suspend fun getTicketActivities(
-        @Query("name") ticket: String
+        ticket: String
     ): FrappeMethodResponse<TicketActivitiesDto>
 
     // Where Helpdesk develop's own desk reads ticket comments, now that they are
     // core Comment rows. It asks for nothing beyond read access to the ticket.
-    @GET("api/method/frappe.desk.form.activity.get_activity_timeline")
     suspend fun getTicketTimeline(
-        @Query("name") ticket: String,
-        @Query("doctype") doctype: String = "HD Ticket",
-        @Query("visible_types") visibleTypes: String = "[\"comment\"]"
+        ticket: String,
+        doctype: String = "HD Ticket",
+        visibleTypes: String = "[\"comment\"]"
     ): FrappeMethodResponse<TimelineDto>
 
     // Runs a whitelisted HD Ticket controller method (reply_via_agent, new_comment).
-    @POST("api/method/run_doc_method")
-    suspend fun runDocMethod(@Body request: RunDocMethodRequest): FrappeMethodResponse<JsonElement?>
+    suspend fun runDocMethod(request: RunDocMethodRequest): FrappeMethodResponse<JsonElement?>
 
-    @GET("api/resource/HD%20Team")
     suspend fun getTeams(
-        @Query("fields") fields: String = TEAM_FIELDS,
-        @Query("limit_page_length") limit: Int = 100,
-        @Query("order_by") orderBy: String = "name asc"
+        fields: String = TEAM_FIELDS,
+        limit: Int = 100,
+        orderBy: String = "name asc"
     ): FrappeListResponse<TeamDto>
 
-    @GET("api/resource/HD%20Team/{name}")
     suspend fun getTeam(
-        @Path("name") name: String
+        name: String
     ): FrappeSingleResponse<TeamDto>
 
     // Mints/rotates an agent's API secret. Caller must pass an admin (System
     // Manager) token explicitly, bypassing the default auth interceptor.
-    @POST("api/method/frappe.core.doctype.user.user.generate_keys")
     suspend fun generateKeys(
-        @Header("Authorization") authorization: String,
-        @Query("user") user: String
+        authorization: String,
+        user: String
     ): FrappeMethodResponse<GenerateKeysResponse>
 
-    @GET("api/resource/User/{email}")
     suspend fun getUserApiKey(
-        @Header("Authorization") authorization: String,
-        @Path("email") email: String,
-        @Query("fields") fields: String = "[\"api_key\"]"
+        authorization: String,
+        email: String,
+        fields: String = "[\"api_key\"]"
     ): FrappeSingleResponse<UserApiKeyDto>
 
-    @GET("api/resource/HD%20Agent")
     suspend fun getAgents(
-        @Query("fields") fields: String = AGENT_FIELDS,
-        @Query("filters") filters: String = """[["is_active","=","1"]]""",
-        @Query("limit_page_length") limit: Int = 200,
-        @Query("order_by") orderBy: String = "agent_name asc"
+        fields: String = AGENT_FIELDS,
+        filters: String = """[["is_active","=","1"]]""",
+        limit: Int = 200,
+        orderBy: String = "agent_name asc"
     ): FrappeListResponse<AgentDto>
 
     companion object {
@@ -140,4 +122,111 @@ interface FrappeApiService {
                 "\"first_response_time\",\"avg_response_time\",\"resolution_time\"," +
                 "\"ticket_type\",\"sla\",\"agreement_status\"]"
     }
+}
+
+class KtorFrappeApiService(
+    private val client: HttpClient,
+    private val baseUrl: String
+) : FrappeApiService {
+
+    override suspend fun getLoggedUser(): FrappeMethodResponse<String> =
+        get("api/method/frappe.auth.get_logged_user")
+
+    override suspend fun getTimeZone(): FrappeMethodResponse<TimeZoneDto> =
+        get("api/method/frappe.client.get_time_zone")
+
+    override suspend fun getUser(email: String): FrappeSingleResponse<UserDto> =
+        get("api/resource/User", email)
+
+    override suspend fun getTickets(
+        fields: String,
+        limit: Int,
+        orderBy: String,
+        filters: String?
+    ): FrappeListResponse<TicketDto> = get(
+        "api/resource/HD%20Ticket",
+        query = listOf("fields" to fields, "limit_page_length" to limit, "order_by" to orderBy, "filters" to filters)
+    )
+
+    override suspend fun getTicketCount(doctype: String, filters: String): FrappeMethodResponse<Int> =
+        get("api/method/frappe.client.get_count", query = listOf("doctype" to doctype, "filters" to filters))
+
+    override suspend fun getTicketSummary(
+        doctype: String,
+        fields: String,
+        filters: String?,
+        groupBy: String?,
+        orderBy: String?,
+        limit: Int
+    ): FrappeMethodResponse<List<JsonObject>> = get(
+        "api/method/frappe.client.get_list",
+        query = listOf(
+            "doctype" to doctype,
+            "fields" to fields,
+            "filters" to filters,
+            "group_by" to groupBy,
+            "order_by" to orderBy,
+            "limit_page_length" to limit
+        )
+    )
+
+    override suspend fun getTicket(name: String): FrappeSingleResponse<TicketDto> =
+        get("api/resource/HD%20Ticket", name)
+
+    override suspend fun updateTicket(name: String, request: UpdateTicketRequest): FrappeSingleResponse<TicketDto> =
+        client.frappeRequest(HttpMethod.Put, endpoint(baseUrl, "api/resource/HD%20Ticket", name)) { jsonBody(request) }
+
+    override suspend fun getTicketActivities(ticket: String): FrappeMethodResponse<TicketActivitiesDto> =
+        get("api/method/helpdesk.helpdesk.doctype.hd_ticket.api.get_one", query = listOf("name" to ticket))
+
+    override suspend fun getTicketTimeline(
+        ticket: String,
+        doctype: String,
+        visibleTypes: String
+    ): FrappeMethodResponse<TimelineDto> = get(
+        "api/method/frappe.desk.form.activity.get_activity_timeline",
+        query = listOf("name" to ticket, "doctype" to doctype, "visible_types" to visibleTypes)
+    )
+
+    override suspend fun runDocMethod(request: RunDocMethodRequest): FrappeMethodResponse<JsonElement?> =
+        client.frappeRequest(HttpMethod.Post, endpoint(baseUrl, "api/method/run_doc_method")) { jsonBody(request) }
+
+    override suspend fun getTeams(fields: String, limit: Int, orderBy: String): FrappeListResponse<TeamDto> = get(
+        "api/resource/HD%20Team",
+        query = listOf("fields" to fields, "limit_page_length" to limit, "order_by" to orderBy)
+    )
+
+    override suspend fun getTeam(name: String): FrappeSingleResponse<TeamDto> =
+        get("api/resource/HD%20Team", name)
+
+    override suspend fun generateKeys(authorization: String, user: String): FrappeMethodResponse<GenerateKeysResponse> =
+        client.frappeRequest(
+            HttpMethod.Post,
+            endpoint(baseUrl, "api/method/frappe.core.doctype.user.user.generate_keys", query = listOf("user" to user)),
+            authorization
+        )
+
+    override suspend fun getUserApiKey(
+        authorization: String,
+        email: String,
+        fields: String
+    ): FrappeSingleResponse<UserApiKeyDto> =
+        get("api/resource/User", email, authorization, listOf("fields" to fields))
+
+    override suspend fun getAgents(
+        fields: String,
+        filters: String,
+        limit: Int,
+        orderBy: String
+    ): FrappeListResponse<AgentDto> = get(
+        "api/resource/HD%20Agent",
+        query = listOf("fields" to fields, "filters" to filters, "limit_page_length" to limit, "order_by" to orderBy)
+    )
+
+    private suspend inline fun <reified T> get(
+        path: String,
+        segment: String? = null,
+        authorization: String? = null,
+        query: List<Pair<String, Any?>> = emptyList()
+    ): T = client.frappeRequest(HttpMethod.Get, endpoint(baseUrl, path, segment, query), authorization)
 }

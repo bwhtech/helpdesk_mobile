@@ -1,16 +1,18 @@
 package io.github.kaulith.helpdeskanalytics.data.remote
 
 import io.github.kaulith.helpdeskanalytics.util.NetworkError
-import retrofit2.HttpException
-import java.io.IOException
-import java.net.SocketTimeoutException
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.ResponseException
+import kotlinx.io.IOException
 
 fun Throwable.toNetworkError(): Exception = when (this) {
-    is HttpException -> when (code()) {
+    is ResponseException -> when (response.status.value) {
         401, 403 -> NetworkError.Unauthorized
-        else -> NetworkError.ApiError(code(), message())
+        else -> NetworkError.ApiError(response.status.value, response.status.description)
     }
-    is SocketTimeoutException -> NetworkError.Timeout
+    is SocketTimeoutException, is ConnectTimeoutException, is HttpRequestTimeoutException -> NetworkError.Timeout
     is IOException -> NetworkError.NoInternet
     else -> NetworkError.Unknown(this)
 }

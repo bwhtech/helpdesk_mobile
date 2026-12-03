@@ -3,10 +3,12 @@ package io.github.kaulith.helpdeskanalytics.data.remote.api
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import io.github.kaulith.helpdeskanalytics.testing.credentialsManager
+import kotlinx.coroutines.runBlocking
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import io.github.kaulith.helpdeskanalytics.di.apiHttpClient
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -36,7 +38,7 @@ class OAuthClientTest {
         site.start()
         credentials.saveOAuthLogin(site.url("/").toString(), "client", "expired", "refresh")
 
-        OAuthClient(credentials, OkHttpClient()).refreshSession()
+        runBlocking { OAuthClient(credentials, apiHttpClient(OkHttpClient())).refreshSession() }
 
         assertEquals("token key:secret", credentials.getAuthToken())
     }

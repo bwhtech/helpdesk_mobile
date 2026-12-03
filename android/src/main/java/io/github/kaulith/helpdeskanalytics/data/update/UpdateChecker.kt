@@ -1,13 +1,10 @@
 package io.github.kaulith.helpdeskanalytics.data.update
 
 import io.github.kaulith.helpdeskanalytics.util.Constants
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
-import okhttp3.MediaType.Companion.toMediaType
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import retrofit2.http.GET
-import retrofit2.http.Path
+import io.github.kaulith.helpdeskanalytics.data.remote.endpoint
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeRequest
+import io.ktor.client.HttpClient
+import io.ktor.http.HttpMethod
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -21,14 +18,6 @@ private data class GithubReleaseDto(
     @SerialName("prerelease") val prerelease: Boolean = false
 )
 
-private interface GithubReleaseService {
-    @GET("repos/{owner}/{repo}/releases/latest")
-    suspend fun latestRelease(
-        @Path("owner") owner: String,
-        @Path("repo") repo: String
-    ): GithubReleaseDto
-}
-
 /**
  * Reads the newest published release off GitHub so the app can point at it. The
  * APK is installed by the user from the release page; the app never fetches or
@@ -36,21 +25,18 @@ private interface GithubReleaseService {
  */
 class UpdateChecker(
     private val installedVersionName: String,
-    private val httpClient: OkHttpClient
+    private val httpClient: HttpClient
 ) {
-
-    private val service: GithubReleaseService by lazy {
-        Retrofit.Builder()
-            .baseUrl(Constants.GITHUB_API_URL)
-            .client(httpClient)
-            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(GithubReleaseService::class.java)
-    }
 
     suspend fun availableUpdate(): AppUpdate? {
         val release = runCatching {
-            service.latestRelease(Constants.RELEASES_OWNER, Constants.RELEASES_REPO)
+            httpClient.frappeRequest<GithubReleaseDto>(
+                HttpMethod.Get,
+                endpoint(
+                    Constants.GITHUB_API_URL,
+                    "repos/${Constants.RELEASES_OWNER}/${Constants.RELEASES_REPO}/releases/latest"
+                )
+            )
         }.getOrNull() ?: return null
 
         if (release.draft || release.prerelease) return null

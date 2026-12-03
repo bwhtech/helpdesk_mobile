@@ -10,6 +10,9 @@ import io.github.kaulith.helpdeskanalytics.data.remote.api.FrappeApiServiceProvi
 import io.github.kaulith.helpdeskanalytics.data.remote.api.NotificationApiClient
 import io.github.kaulith.helpdeskanalytics.data.remote.api.OAuthClient
 import io.github.kaulith.helpdeskanalytics.util.Constants
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.android.ext.koin.androidContext
@@ -34,6 +37,7 @@ val networkModule = module {
             .writeTimeout(Constants.NETWORK_TIMEOUT, TimeUnit.MILLISECONDS)
             .build()
     }
+    single { apiHttpClient(get()) }
     single { CredentialsManager.keystoreAead(androidContext()) }
     singleOf(::ProfileStore)
     singleOf(::CredentialsManager)
@@ -41,4 +45,13 @@ val networkModule = module {
     singleOf(::OAuthClient)
     singleOf(::FrappeApiServiceProvider) { bind<ApiServiceProvider>() }
     singleOf(::NotificationApiClient)
+}
+
+fun apiHttpClient(okHttpClient: OkHttpClient): HttpClient = HttpClient(OkHttp) {
+    expectSuccess = true
+    engine {
+        preconfigured = okHttpClient.newBuilder()
+            .dispatcher(Dispatcher().apply { maxRequestsPerHost = Constants.MAX_REQUESTS_PER_HOST })
+            .build()
+    }
 }

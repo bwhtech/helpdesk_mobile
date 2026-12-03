@@ -3,6 +3,7 @@ package io.github.kaulith.helpdeskanalytics.e2e
 import android.app.Application
 import androidx.test.runner.AndroidJUnitRunner
 import com.google.firebase.perf.FirebasePerformance
+import io.github.kaulith.helpdeskanalytics.di.apiHttpClient
 import okhttp3.OkHttpClient
 import org.koin.core.context.loadKoinModules
 import org.koin.dsl.module
@@ -24,6 +25,7 @@ class FakeSiteTestRunner : AndroidJUnitRunner() {
                         )
                         .build()
                 }
+                single { apiHttpClient(get()) }
             }
         )
     }

@@ -1,22 +1,16 @@
 package io.github.kaulith.helpdeskanalytics.data.remote.api
 
 import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
-import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.AuthInterceptor
 import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.TokenAuthenticator
-import io.github.kaulith.helpdeskanalytics.util.Constants
-import okhttp3.Dispatcher
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
-import okhttp3.MediaType.Companion.toMediaType
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.siteAuth
+import io.ktor.client.HttpClient
 import kotlinx.datetime.TimeZone
 
 class FrappeApiServiceProvider(
     private val credentialsManager: CredentialsManager,
     private val agentSessionManager: AgentSessionManager,
     private val oAuthClient: OAuthClient,
-    private val httpClient: OkHttpClient
+    private val httpClient: HttpClient
 ) : ApiServiceProvider {
     private var cachedBaseUrl: String? = null
     private var cachedService: FrappeApiService? = null
@@ -33,24 +27,13 @@ class FrappeApiServiceProvider(
             return cachedService!!
         }
 
-        val dispatcher = Dispatcher().apply {
-            maxRequestsPerHost = Constants.MAX_REQUESTS_PER_HOST
+        val client = httpClient.config {
+            install(siteAuth(agentSessionManager, credentialsManager))
+            install(TokenAuthenticator.plugin(credentialsManager, oAuthClient))
         }
 
-        val client = httpClient.newBuilder()
-            .dispatcher(dispatcher)
-            .addInterceptor(AuthInterceptor(agentSessionManager, credentialsManager))
-            .authenticator(TokenAuthenticator(credentialsManager, oAuthClient))
-            .build()
-
-        val retrofit = Retrofit.Builder()
-            .baseUrl(baseUrl)
-            .client(client)
-            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
-            .build()
-
         cachedBaseUrl = baseUrl
-        cachedService = retrofit.create(FrappeApiService::class.java)
+        cachedService = KtorFrappeApiService(client, baseUrl)
         cachedTimeZone = null
         return cachedService!!
     }

@@ -5,13 +5,8 @@ import android.util.Base64
 import android.util.Log
 import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.OAuthTokenDto
-import kotlinx.coroutines.runBlocking
-import okhttp3.OkHttpClient
-import retrofit2.HttpException
-import retrofit2.Retrofit
-import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
-import okhttp3.MediaType.Companion.toMediaType
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.ResponseException
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -21,7 +16,7 @@ import java.security.SecureRandom
  */
 class OAuthClient(
     private val credentialsManager: CredentialsManager,
-    private val httpClient: OkHttpClient
+    private val httpClient: HttpClient
 ) {
 
     private var cachedBaseUrl: String? = null
@@ -75,12 +70,11 @@ class OAuthClient(
         )
 
     /**
-     * Refreshes the stored session and returns the new Authorization value. Runs on
-     * OkHttp's own thread from the authenticator, so it blocks rather than suspends.
+     * Refreshes the stored session and returns the new Authorization value.
      * The new tokens go to the profile the refresh started for, whichever is in use
      * by the time the site answers.
      */
-    fun refreshSession(): String? {
+    suspend fun refreshSession(): String? {
         val profileId = credentialsManager.activeProfileId() ?: return null
         val siteUrl = credentialsManager.getSiteUrl() ?: return null
         val clientId = credentialsManager.getOAuthClientId() ?: return null
@@ -88,13 +82,11 @@ class OAuthClient(
         if (credentialsManager.activeProfileId() != profileId) return null
 
         return try {
-            val token = runBlocking {
-                service(siteUrl).getToken(
-                    grantType = "refresh_token",
-                    clientId = clientId,
-                    refreshToken = refreshToken
-                )
-            }
+            val token = service(siteUrl).getToken(
+                grantType = "refresh_token",
+                clientId = clientId,
+                refreshToken = refreshToken
+            )
             val accessToken = token.accessToken ?: return null
             credentialsManager.saveOAuthSession(
                 accessToken = accessToken,
@@ -102,10 +94,10 @@ class OAuthClient(
                 profileId = profileId
             )
             "Bearer $accessToken"
-        } catch (e: HttpException) {
+        } catch (e: ResponseException) {
             // The refresh token itself was rejected, so the session is unrecoverable.
             // A transport failure is not, and must leave it in place to retry.
-            if (e.code() in REFRESH_REJECTED) credentialsManager.clearOAuthSession(profileId)
+            if (e.response.status.value in REFRESH_REJECTED) credentialsManager.clearOAuthSession(profileId)
             null
         } catch (e: Exception) {
             Log.d(TAG, "Token refresh failed", e)
@@ -122,12 +114,7 @@ class OAuthClient(
         val baseUrl = if (siteUrl.endsWith("/")) siteUrl else "$siteUrl/"
         cachedService?.takeIf { cachedBaseUrl == baseUrl }?.let { return it }
 
-        val service = Retrofit.Builder()
-            .baseUrl(baseUrl)
-            .client(httpClient)
-            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(OAuthService::class.java)
+        val service = KtorOAuthService(httpClient, baseUrl)
 
         cachedBaseUrl = baseUrl
         cachedService = service

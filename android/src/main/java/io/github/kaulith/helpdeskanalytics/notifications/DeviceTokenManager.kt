@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
-import retrofit2.HttpException
+import io.ktor.client.plugins.ResponseException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 
@@ -133,7 +133,7 @@ class DeviceTokenManager(
             Log.d(TAG, "Device registered ($agentEmail)")
             workManager().cancelUniqueWork(TicketPollWorker.PERIODIC_WORK_NAME)
             true
-        } catch (e: HttpException) {
+        } catch (e: ResponseException) {
             val pushAppMissing = notificationApiClient.hasPushApp() == false
             if (pushAppMissing) {
                 scheduleTicketPolling()

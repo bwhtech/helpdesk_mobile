@@ -4,22 +4,9 @@
 -keep,allowobfuscation,allowshrinking class io.github.kaulith.helpdeskanalytics.data.local.database.entities.** { *; }
 -keep,allowobfuscation,allowshrinking class io.github.kaulith.helpdeskanalytics.domain.model.** { *; }
 
-# Retrofit
--keepattributes Signature, InnerClasses, EnclosingMethod, RuntimeVisibleAnnotations, AnnotationDefault
--keepclassmembers,allowshrinking,allowobfuscation interface * {
-    @retrofit2.http.* <methods>;
-}
--dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
--dontwarn javax.annotation.**
--dontwarn kotlin.Unit
--dontwarn retrofit2.KotlinExtensions
--dontwarn retrofit2.KotlinExtensions$*
-
-# R8 full mode drops generic signatures from types it is not told to keep, and
-# Retrofit reads them to resolve what a suspend function returns.
--keep,allowobfuscation,allowshrinking interface retrofit2.Call
--keep,allowobfuscation,allowshrinking class retrofit2.Response
--keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+# Ktor references JVM management classes Android does not ship.
+-dontwarn java.lang.management.ManagementFactory
+-dontwarn java.lang.management.RuntimeMXBean
 
 # OkHttp
 -dontwarn okhttp3.internal.platform.**
