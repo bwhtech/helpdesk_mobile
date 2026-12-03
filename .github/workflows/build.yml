@@ -41,7 +41,7 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Check the room schema is committed
-        run: git diff --exit-code -- android/schemas
+        run: git diff --exit-code -- shared/schemas
 
       - name: Lint
         run: ./gradlew lintDebug

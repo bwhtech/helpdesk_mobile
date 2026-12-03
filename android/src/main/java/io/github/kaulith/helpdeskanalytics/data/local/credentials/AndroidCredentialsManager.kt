@@ -14,15 +14,29 @@ import java.io.File
 import java.security.KeyStore
 import java.util.UUID
 
-/**
- * The credentials of the profile in use. Every profile has a file of its own, so
- * signing out of one site or failing to sign in to another leaves the rest alone.
- */
-class CredentialsManager(
+fun CredentialsManager(context: Context, aead: Aead, profileStore: ProfileStore): CredentialsManager =
+    AndroidCredentialsManager(context, aead, profileStore)
+
+fun CredentialsManager.Companion.keystoreAead(context: Context): Aead {
+    AeadConfig.register()
+    return AndroidKeysetManager.Builder()
+        .withSharedPref(context, KEYSET_NAME, Constants.CREDENTIALS_KEYSET_PREFERENCES_NAME)
+        .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
+        .withMasterKeyUri("android-keystore://$MASTER_KEY_ALIAS")
+        .build()
+        .keysetHandle
+        .getPrimitive(RegistryConfiguration.get(), Aead::class.java)
+}
+
+private const val KEYSET_NAME = "credentials_keyset"
+private const val MASTER_KEY_ALIAS = "helpdesk_credentials_master_key"
+
+/** Every profile has a preferences file of its own, encrypted with Tink under a Keystore key. */
+class AndroidCredentialsManager(
     private val context: Context,
     private val aead: Aead,
     private val profileStore: ProfileStore
-) {
+) : CredentialsManager {
 
     private val prefs: SharedPreferences?
         get() = profileStore.activeProfileId()?.let(::profilePrefs)
@@ -35,12 +49,12 @@ class CredentialsManager(
         adoptFirstProfile()
     }
 
-    fun activeProfileId(): String? = profileStore.activeProfileId()
+    override fun activeProfileId(): String? = profileStore.activeProfileId()
 
-    fun hasProfile(siteUrl: String): Boolean = profileIdOf(siteUrl) != null
+    override fun hasProfile(siteUrl: String): Boolean = profileIdOf(siteUrl) != null
 
     /** The site of every profile that is signed in, by profile id. */
-    fun signedInSites(): Map<String, String> =
+    override fun signedInSites(): Map<String, String> =
         profileStore.profileIds().mapNotNull { profileId ->
             val prefs = profilePrefs(profileId)
             val isSignedIn = prefs.contains(KEY_ACCESS_TOKEN) ||
@@ -49,7 +63,7 @@ class CredentialsManager(
         }.toMap()
 
     /** Signs in to a site with API keys; see [activateProfile] for where they land. */
-    fun saveCredentials(siteUrl: String, apiKey: String, apiSecret: String) {
+    override fun saveCredentials(siteUrl: String, apiKey: String, apiSecret: String) {
         activateProfile(siteUrl)
         edit {
             putEncrypted(KEY_SITE_URL, siteUrl.trimEnd('/'))
@@ -60,26 +74,11 @@ class CredentialsManager(
         }
     }
 
-    fun getSiteUrl(): String? = getString(KEY_SITE_URL)
+    override fun getSiteUrl(): String? = getString(KEY_SITE_URL)
 
-    fun siteBaseUrl(): String? = getSiteUrl()?.let { "$it/" }
+    override fun getApiKey(): String? = getString(KEY_API_KEY)
 
-    fun getApiKey(): String? = getString(KEY_API_KEY)
-
-    fun getApiSecret(): String? = getString(KEY_API_SECRET)
-
-    /** The token of the signed-in session, whichever way the user signed in. */
-    fun getAuthToken(): String? {
-        getAccessToken()?.let { return "Bearer $it" }
-        val key = getApiKey() ?: return null
-        val secret = getApiSecret() ?: return null
-        return "token $key:$secret"
-    }
-
-    fun hasCredentials(): Boolean {
-        if (getSiteUrl() == null) return false
-        return getAccessToken() != null || (getApiKey() != null && getApiSecret() != null)
-    }
+    override fun getApiSecret(): String? = getString(KEY_API_SECRET)
 
     // --- OAuth session ---
 
@@ -87,7 +86,7 @@ class CredentialsManager(
      * Signs in to a site over OAuth; see [activateProfile] for where it lands. The
      * client id stays with the profile because refreshing the session needs it.
      */
-    fun saveOAuthLogin(siteUrl: String, clientId: String, accessToken: String, refreshToken: String?) {
+    override fun saveOAuthLogin(siteUrl: String, clientId: String, accessToken: String, refreshToken: String?) {
         activateProfile(siteUrl)
         edit {
             putEncrypted(KEY_SITE_URL, siteUrl.trimEnd('/'))
@@ -98,28 +97,28 @@ class CredentialsManager(
         saveOAuthSession(accessToken, refreshToken)
     }
 
-    fun saveOAuthSession(
+    override fun saveOAuthSession(
         accessToken: String,
         refreshToken: String?,
-        profileId: String? = activeProfileId()
+        profileId: String?
     ) = edit(profileId) {
         putEncrypted(KEY_ACCESS_TOKEN, accessToken)
         if (refreshToken != null) putEncrypted(KEY_REFRESH_TOKEN, refreshToken)
     }
 
-    fun getAccessToken(): String? = getString(KEY_ACCESS_TOKEN)
+    override fun getAccessToken(): String? = getString(KEY_ACCESS_TOKEN)
 
-    fun getRefreshToken(): String? = getString(KEY_REFRESH_TOKEN)
+    override fun getRefreshToken(): String? = getString(KEY_REFRESH_TOKEN)
 
-    fun getOAuthClientId(): String? = getString(KEY_OAUTH_CLIENT_ID)
+    override fun getOAuthClientId(): String? = getString(KEY_OAUTH_CLIENT_ID)
 
-    fun clearOAuthSession(profileId: String? = activeProfileId()) = edit(profileId) {
+    override fun clearOAuthSession(profileId: String?) = edit(profileId) {
         remove(KEY_ACCESS_TOKEN)
         remove(KEY_REFRESH_TOKEN)
     }
 
     /** Signs the profile in use out and keeps the rest of it for signing back in. */
-    fun clearSession() = edit {
+    override fun clearSession() = edit {
         remove(KEY_API_KEY)
         remove(KEY_API_SECRET)
         remove(KEY_ACCESS_TOKEN)
@@ -131,7 +130,7 @@ class CredentialsManager(
      * the browser hand-off can outlive the process that started it, and outside any
      * profile because the site has none until the sign-in goes through.
      */
-    fun saveOAuthRequest(request: OAuthRequest) {
+    override fun saveOAuthRequest(request: CredentialsManager.OAuthRequest) {
         oAuthRequestPrefs.edit()
             .putEncrypted(KEY_SITE_URL, request.siteUrl)
             .putEncrypted(KEY_OAUTH_CLIENT_ID, request.clientId)
@@ -140,22 +139,22 @@ class CredentialsManager(
             .apply()
     }
 
-    fun getOAuthRequest(): OAuthRequest? {
+    override fun getOAuthRequest(): CredentialsManager.OAuthRequest? {
         val siteUrl = oAuthRequestPrefs.getDecrypted(KEY_SITE_URL)
         val clientId = oAuthRequestPrefs.getDecrypted(KEY_OAUTH_CLIENT_ID)
         val state = oAuthRequestPrefs.getDecrypted(KEY_OAUTH_STATE)
         val codeVerifier = oAuthRequestPrefs.getDecrypted(KEY_OAUTH_VERIFIER)
         if (siteUrl == null || clientId == null || state == null || codeVerifier == null) return null
-        return OAuthRequest(siteUrl, clientId, state, codeVerifier)
+        return CredentialsManager.OAuthRequest(siteUrl, clientId, state, codeVerifier)
     }
 
-    fun clearOAuthRequest() {
+    override fun clearOAuthRequest() {
         oAuthRequestPrefs.edit().clear().apply()
     }
 
     // --- Per-agent keys (auto-provisioned via the admin key) ---
 
-    fun saveAgentKeys(email: String, apiKey: String, apiSecret: String) = edit {
+    override fun saveAgentKeys(email: String, apiKey: String, apiSecret: String) = edit {
         putEncrypted(agentKeyPref(email), apiKey)
         putEncrypted(agentSecretPref(email), apiSecret)
     }
@@ -164,13 +163,11 @@ class CredentialsManager(
      * Marks an agent as writing with the app's own signed-in session instead of a
      * minted key, which is how the account the user signed in as writes as itself.
      */
-    fun setAgentUsesLoginSession(email: String) = edit {
+    override fun setAgentUsesLoginSession(email: String) = edit {
         putBoolean(agentLoginSessionPref(email), true)
     }
 
-    fun hasAgentKeys(email: String): Boolean = getAgentToken(email) != null
-
-    fun getAgentToken(email: String): String? {
+    override fun getAgentToken(email: String): String? {
         if (prefs?.getBoolean(agentLoginSessionPref(email), false) == true) return getAuthToken()
         val key = getString(agentKeyPref(email)) ?: return null
         val secret = getString(agentSecretPref(email)) ?: return null
@@ -178,14 +175,14 @@ class CredentialsManager(
     }
 
     /** The agent the app is currently acting as; null means acting as the admin. */
-    fun setActiveAgentEmail(email: String?) = edit {
+    override fun setActiveAgentEmail(email: String?) = edit {
         if (email != null) putEncrypted(KEY_ACTIVE_AGENT, email) else remove(KEY_ACTIVE_AGENT)
     }
 
-    fun getActiveAgentEmail(): String? = getString(KEY_ACTIVE_AGENT)
+    override fun getActiveAgentEmail(): String? = getString(KEY_ACTIVE_AGENT)
 
     /** Removes the profile in use and what it kept; another, when there is one, takes over. */
-    fun removeProfile() {
+    override fun removeProfile() {
         val profileId = profileStore.activeProfileId() ?: return
         // Written out before the file goes, or a pending write would bring it back.
         profilePrefs(profileId).edit().clear().commit()
@@ -248,19 +245,10 @@ class CredentialsManager(
     private fun agentSecretPref(email: String) = "agent_secret_$email"
     private fun agentLoginSessionPref(email: String) = "agent_login_session_$email"
 
-    data class OAuthRequest(
-        val siteUrl: String,
-        val clientId: String,
-        val state: String,
-        val codeVerifier: String
-    )
-
     companion object {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val OLD_PREFERENCES_NAME = "helpdesk_secure_prefs"
         private const val OLD_MASTER_KEY_ALIAS = "_androidx_security_master_key_"
-        private const val KEYSET_NAME = "credentials_keyset"
-        private const val MASTER_KEY_ALIAS = "helpdesk_credentials_master_key"
         private const val KEY_SITE_URL = "site_url"
         private const val KEY_API_KEY = "api_key"
         private const val KEY_API_SECRET = "api_secret"
@@ -270,16 +258,5 @@ class CredentialsManager(
         private const val KEY_OAUTH_CLIENT_ID = "oauth_client_id"
         private const val KEY_OAUTH_STATE = "oauth_state"
         private const val KEY_OAUTH_VERIFIER = "oauth_code_verifier"
-
-        fun keystoreAead(context: Context): Aead {
-            AeadConfig.register()
-            return AndroidKeysetManager.Builder()
-                .withSharedPref(context, KEYSET_NAME, Constants.CREDENTIALS_KEYSET_PREFERENCES_NAME)
-                .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
-                .withMasterKeyUri("android-keystore://$MASTER_KEY_ALIAS")
-                .build()
-                .keysetHandle
-                .getPrimitive(RegistryConfiguration.get(), Aead::class.java)
-        }
     }
 }

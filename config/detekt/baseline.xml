@@ -122,8 +122,7 @@
     <ID>MaxLineLength:Type.kt$FrappeTextStyles$val xs2 = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight(420), fontSize = 11.sp, lineHeight = 12.65.sp, letterSpacing = 0.11.sp)</ID>
     <ID>MaxLineLength:Type.kt$displayMedium = FrappeTextStyles.xl3.copy(fontWeight = FontWeight(700), fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-0.25).sp)</ID>
     <ID>ReturnCount:AuthInterceptor.kt$AuthInterceptor$override fun intercept(chain: Interceptor.Chain): Response</ID>
-    <ID>ReturnCount:CredentialsManager.kt$CredentialsManager$fun getAgentToken(email: String): String?</ID>
-    <ID>ReturnCount:CredentialsManager.kt$CredentialsManager$fun getAuthToken(): String?</ID>
+    <ID>ReturnCount:AndroidCredentialsManager.kt$AndroidCredentialsManager$override fun getAgentToken(email: String): String?</ID>
     <ID>ReturnCount:DeviceTokenManager.kt$DeviceTokenManager$suspend fun registerCurrentDevice(): Boolean</ID>
     <ID>ReturnCount:FrappeAgentSessionManager.kt$FrappeAgentSessionManager$private suspend fun mintKeys(email: String): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:ReportBuilderScreen.kt$private fun dateRangeLabel(config: ReportConfig): String</ID>
@@ -147,7 +146,7 @@
     <ID>TooGenericExceptionCaught:FrappeTicketRepository.kt$FrappeTicketRepository$e: Exception</ID>
     <ID>TooManyFunctions:AnalyticsScreen.kt$io.github.kaulith.helpdeskanalytics.ui.screens.analytics.AnalyticsScreen.kt</ID>
     <ID>TooManyFunctions:AnalyticsViewModel.kt$AnalyticsViewModel : ViewModel</ID>
-    <ID>TooManyFunctions:CredentialsManager.kt$CredentialsManager</ID>
+    <ID>TooManyFunctions:AndroidCredentialsManager.kt$AndroidCredentialsManager : CredentialsManager</ID>
     <ID>TooManyFunctions:DashboardScreen.kt$io.github.kaulith.helpdeskanalytics.ui.screens.dashboard.DashboardScreen.kt</ID>
     <ID>TooManyFunctions:DtoMappers.kt$io.github.kaulith.helpdeskanalytics.data.mapper.DtoMappers.kt</ID>
     <ID>TooManyFunctions:FrappeApiService.kt$FrappeApiService</ID>

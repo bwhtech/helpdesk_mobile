@@ -6,6 +6,7 @@ object Constants {
     const val CREDENTIALS_KEYSET_PREFERENCES_NAME = "helpdesk_credentials_keyset"
     const val OAUTH_REQUEST_PREFERENCES_NAME = "helpdesk_oauth_request"
     const val PROFILES_PREFERENCES_NAME = "helpdesk_profiles"
+    const val PREFERENCES_DATASTORE_NAME = "helpdesk_prefs"
 
     const val NETWORK_TIMEOUT = 30_000L
     const val SYNC_INTERVAL_MINUTES = 30L

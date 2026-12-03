@@ -37,7 +37,7 @@ Every pull request must pass four checks before it can merge, and must be up to 
 with `develop`:
 
 - `build`: gradle wrapper validation, `assembleDebug`, a check that the exported Room
-  schema under `android/schemas` is committed, `lintDebug`, `testDebugUnitTest`, and
+  schema under `shared/schemas` is committed, `lintDebug`, `testDebugUnitTest`, and
   `assembleInternal`. The last one is the minified variant, so R8 and resource
   shrinking run against `proguard-rules.pro` on every change rather than for the first
   time at the release tag.

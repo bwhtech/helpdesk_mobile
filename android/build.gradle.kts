@@ -5,7 +5,6 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
-    id("com.google.devtools.ksp")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
     id("com.google.firebase.firebase-perf")
@@ -39,10 +38,6 @@ val appVersionName = latestGitTag() ?: "0.0.0"
 val appVersionCode = appVersionName.substringBefore('-').split('.').let { parts ->
     val (major, minor, patch) = List(3) { parts.getOrNull(it)?.toIntOrNull() ?: 0 }
     (major * 10_000 + minor * 100 + patch).coerceAtLeast(1)
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 android {
@@ -120,7 +115,7 @@ android {
         }
     }
     sourceSets {
-        getByName("debug").assets.srcDir("$projectDir/schemas")
+        getByName("debug").assets.srcDir("$rootDir/shared/schemas")
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -171,11 +166,6 @@ dependencies {
     // Dependency Injection - Koin
     implementation("io.insert-koin:koin-android:4.2.2")
     implementation("io.insert-koin:koin-androidx-compose:4.2.2")
-
-    // Local Storage - Room
-    implementation("androidx.room:room-runtime:2.8.5")
-    implementation("androidx.room:room-ktx:2.8.5")
-    ksp("androidx.room:room-compiler:2.8.5")
 
     // Preferences - DataStore
     implementation("androidx.datastore:datastore-preferences:1.2.1")

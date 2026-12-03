@@ -1,43 +1,42 @@
 package io.github.kaulith.helpdeskanalytics.data.local.profiles
 
-import android.content.Context
 import io.github.kaulith.helpdeskanalytics.util.Constants
 
 /** The helpdesk sites the app holds a profile for, and which of them is in use. */
-class ProfileStore(private val context: Context) {
-
-    private val prefs =
-        context.getSharedPreferences(Constants.PROFILES_PREFERENCES_NAME, Context.MODE_PRIVATE)
+class ProfileStore(private val storage: ProfileStorage) {
 
     /** Called once another profile, or none, has become the one in use. */
     var onActiveProfileChanged: () -> Unit = {}
 
     fun profileIds(): List<String> =
-        prefs.getString(KEY_PROFILE_IDS, null)?.split(SEPARATOR).orEmpty()
+        storage.getString(KEY_PROFILE_IDS)?.split(SEPARATOR).orEmpty()
 
-    fun activeProfileId(): String? = prefs.getString(KEY_ACTIVE_PROFILE, null)
+    fun activeProfileId(): String? = storage.getString(KEY_ACTIVE_PROFILE)
 
     /** Puts a profile in use, adding it when it is not a known one yet. */
     fun activate(profileId: String) {
         val previous = activeProfileId()
-        prefs.edit()
-            .putString(KEY_PROFILE_IDS, (profileIds() + profileId).distinct().joinToString(SEPARATOR))
-            .putString(KEY_ACTIVE_PROFILE, profileId)
-            .apply()
+        storage.putStrings(
+            mapOf(
+                KEY_PROFILE_IDS to (profileIds() + profileId).distinct().joinToString(SEPARATOR),
+                KEY_ACTIVE_PROFILE to profileId
+            )
+        )
         if (profileId != previous) onActiveProfileChanged()
     }
 
     /** Takes the database of the profile with it. One that was in use hands over to the first left. */
     fun remove(profileId: String) {
-        context.deleteDatabase(storageName(Constants.DATABASE_NAME, profileId))
+        storage.deleteDatabase(storageName(Constants.DATABASE_NAME, profileId))
         val remaining = profileIds() - profileId
         val previous = activeProfileId()
         val active = previous.takeIf { it != profileId } ?: remaining.firstOrNull()
-        prefs.edit().apply {
-            if (remaining.isEmpty()) remove(KEY_PROFILE_IDS)
-            else putString(KEY_PROFILE_IDS, remaining.joinToString(SEPARATOR))
-            if (active != null) putString(KEY_ACTIVE_PROFILE, active) else remove(KEY_ACTIVE_PROFILE)
-        }.apply()
+        storage.putStrings(
+            mapOf(
+                KEY_PROFILE_IDS to remaining.takeIf { it.isNotEmpty() }?.joinToString(SEPARATOR),
+                KEY_ACTIVE_PROFILE to active
+            )
+        )
         if (active != previous) onActiveProfileChanged()
     }
 
@@ -53,4 +52,14 @@ class ProfileStore(private val context: Context) {
         fun storageName(name: String, profileId: String): String =
             if (profileId == FIRST_PROFILE_ID) name else "${name}_$profileId"
     }
+}
+
+/** Where the platform keeps the profile list, and drops the database of a removed profile. */
+interface ProfileStorage {
+    fun getString(key: String): String?
+
+    /** Writes every value together; a null one removes its key. */
+    fun putStrings(values: Map<String, String?>)
+
+    fun deleteDatabase(name: String)
 }

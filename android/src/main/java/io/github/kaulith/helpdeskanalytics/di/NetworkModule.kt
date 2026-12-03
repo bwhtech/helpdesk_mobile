@@ -2,6 +2,7 @@ package io.github.kaulith.helpdeskanalytics.di
 
 import io.github.kaulith.helpdeskanalytics.BuildConfig
 import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
+import io.github.kaulith.helpdeskanalytics.data.local.credentials.keystoreAead
 import io.github.kaulith.helpdeskanalytics.data.local.profiles.ProfileStore
 import io.github.kaulith.helpdeskanalytics.data.remote.api.AgentSessionManager
 import io.github.kaulith.helpdeskanalytics.data.remote.api.ApiServiceProvider
@@ -39,8 +40,8 @@ val networkModule = module {
     }
     single { apiHttpClient(get()) }
     single { CredentialsManager.keystoreAead(androidContext()) }
-    singleOf(::ProfileStore)
-    singleOf(::CredentialsManager)
+    single { ProfileStore(androidContext()) }
+    single { CredentialsManager(androidContext(), get(), get()) }
     singleOf(::FrappeAgentSessionManager) { bind<AgentSessionManager>() }
     singleOf(::OAuthClient)
     singleOf(::FrappeApiServiceProvider) { bind<ApiServiceProvider>() }

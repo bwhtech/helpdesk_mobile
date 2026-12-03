@@ -1,22 +1,18 @@
 package io.github.kaulith.helpdeskanalytics.data.local.preferences
 
-import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import io.github.kaulith.helpdeskanalytics.data.local.profiles.ProfileStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "helpdesk_prefs")
-
 class PreferencesManager(
-    private val context: Context,
+    private val dataStore: DataStore<Preferences>,
     private val profileStore: ProfileStore
 ) {
 
@@ -47,85 +43,85 @@ class PreferencesManager(
     private val siteKeys: SiteKeys
         get() = SiteKeys(profileStore.activeProfileId() ?: SIGNED_OUT_PROFILE_ID)
 
-    val themeMode: Flow<String> = context.dataStore.data.map { prefs ->
+    val themeMode: Flow<String> = dataStore.data.map { prefs ->
         prefs[Keys.THEME_MODE] ?: "system"
     }
 
-    val dynamicColor: Flow<Boolean> = context.dataStore.data.map { prefs ->
+    val dynamicColor: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[Keys.DYNAMIC_COLOR] ?: true
     }
 
-    val colorScheme: Flow<String> = context.dataStore.data.map { prefs ->
+    val colorScheme: Flow<String> = dataStore.data.map { prefs ->
         prefs[Keys.COLOR_SCHEME] ?: "ocean"
     }
 
     suspend fun setColorScheme(scheme: String) {
-        context.dataStore.edit { it[Keys.COLOR_SCHEME] = scheme }
+        dataStore.edit { it[Keys.COLOR_SCHEME] = scheme }
     }
 
-    val lastSync: Flow<Long> = context.dataStore.data.map { prefs ->
+    val lastSync: Flow<Long> = dataStore.data.map { prefs ->
         prefs[siteKeys.lastSync] ?: 0L
     }
 
     suspend fun setThemeMode(mode: String) {
-        context.dataStore.edit { it[Keys.THEME_MODE] = mode }
+        dataStore.edit { it[Keys.THEME_MODE] = mode }
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
+        dataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
     }
 
     suspend fun setLastSync(timestamp: Long) {
-        context.dataStore.edit { it[siteKeys.lastSync] = timestamp }
+        dataStore.edit { it[siteKeys.lastSync] = timestamp }
     }
 
-    val userSyncedAt: Flow<Long> = context.dataStore.data.map { prefs ->
+    val userSyncedAt: Flow<Long> = dataStore.data.map { prefs ->
         prefs[siteKeys.userSyncedAt] ?: 0L
     }
 
     suspend fun setUserSyncedAt(timestamp: Long) {
-        context.dataStore.edit { it[siteKeys.userSyncedAt] = timestamp }
+        dataStore.edit { it[siteKeys.userSyncedAt] = timestamp }
     }
 
-    val agentCounts: Flow<String?> = context.dataStore.data.map { prefs ->
+    val agentCounts: Flow<String?> = dataStore.data.map { prefs ->
         prefs[siteKeys.agentCounts]
     }
 
-    val agentCountsSyncedAt: Flow<Long> = context.dataStore.data.map { prefs ->
+    val agentCountsSyncedAt: Flow<Long> = dataStore.data.map { prefs ->
         prefs[siteKeys.agentCountsSyncedAt] ?: 0L
     }
 
     suspend fun setAgentCounts(json: String, timestamp: Long) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[siteKeys.agentCounts] = json
             prefs[siteKeys.agentCountsSyncedAt] = timestamp
         }
     }
 
-    val activeAgentEmail: Flow<String?> = context.dataStore.data.map { prefs ->
+    val activeAgentEmail: Flow<String?> = dataStore.data.map { prefs ->
         prefs[siteKeys.activeAgentEmail]
     }
 
-    val activeAgentName: Flow<String?> = context.dataStore.data.map { prefs ->
+    val activeAgentName: Flow<String?> = dataStore.data.map { prefs ->
         prefs[siteKeys.activeAgentName]
     }
 
-    val loggedInUserEmail: Flow<String?> = context.dataStore.data.map { prefs ->
+    val loggedInUserEmail: Flow<String?> = dataStore.data.map { prefs ->
         prefs[siteKeys.loggedInUserEmail]
     }
 
     suspend fun loggedInUserEmail(profileId: String): String? =
-        context.dataStore.data.first()[SiteKeys(profileId).loggedInUserEmail]
+        dataStore.data.first()[SiteKeys(profileId).loggedInUserEmail]
 
     suspend fun setLoggedInUserEmail(email: String?) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             if (email != null) prefs[siteKeys.loggedInUserEmail] = email
             else prefs.remove(siteKeys.loggedInUserEmail)
         }
     }
 
     suspend fun setActiveAgent(email: String?, name: String?) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             if (email != null && name != null) {
                 prefs[siteKeys.activeAgentEmail] = email
                 prefs[siteKeys.activeAgentName] = name
@@ -136,29 +132,29 @@ class PreferencesManager(
         }
     }
 
-    val dismissedUpdateVersion: Flow<String?> = context.dataStore.data.map { prefs ->
+    val dismissedUpdateVersion: Flow<String?> = dataStore.data.map { prefs ->
         prefs[Keys.DISMISSED_UPDATE_VERSION]
     }
 
     suspend fun setDismissedUpdateVersion(version: String) {
-        context.dataStore.edit { it[Keys.DISMISSED_UPDATE_VERSION] = version }
+        dataStore.edit { it[Keys.DISMISSED_UPDATE_VERSION] = version }
     }
 
-    val ticketPollState: Flow<String?> = context.dataStore.data.map { prefs ->
+    val ticketPollState: Flow<String?> = dataStore.data.map { prefs ->
         prefs[siteKeys.ticketPollState]
     }
 
     suspend fun setTicketPollState(json: String) {
-        context.dataStore.edit { it[siteKeys.ticketPollState] = json }
+        dataStore.edit { it[siteKeys.ticketPollState] = json }
     }
 
     /** Forgets what is kept for the profile in use; the look of the app is not its to reset. */
     suspend fun clearProfile() {
-        context.dataStore.edit { prefs -> siteKeys.all.forEach { prefs.remove(it) } }
+        dataStore.edit { prefs -> siteKeys.all.forEach { prefs.remove(it) } }
     }
 
     suspend fun clearAll() {
-        context.dataStore.edit { it.clear() }
+        dataStore.edit { it.clear() }
     }
 
     private companion object {

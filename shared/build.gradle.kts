@@ -6,9 +6,15 @@ plugins {
     id("com.android.kotlin.multiplatform.library")
     id("co.touchlab.skie")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.google.devtools.ksp")
+    id("androidx.room")
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     android {
         namespace = "io.github.kaulith.helpdeskanalytics.shared"
         compileSdk = 37
@@ -33,12 +39,26 @@ kotlin {
             api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
             api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
             api("io.ktor:ktor-client-core:3.6.2")
+            api("androidx.room:room-runtime:2.8.5")
+            api("androidx.datastore:datastore-preferences-core:1.2.1")
         }
         androidMain.dependencies {
             api("io.ktor:ktor-client-okhttp:3.6.2")
+            api("androidx.datastore:datastore-preferences:1.2.1")
         }
         iosMain.dependencies {
             api("io.ktor:ktor-client-darwin:3.6.2")
+            implementation("androidx.sqlite:sqlite-bundled:2.6.2")
         }
+    }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach {
+        add(it, "androidx.room:room-compiler:2.8.5")
     }
 }
