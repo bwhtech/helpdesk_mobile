@@ -1,0 +1,83 @@
+import SwiftUI
+
+struct MainScreen: View {
+    @Binding var pendingDeepLink: DeepLink?
+    let onLogout: () -> Void
+    let onAddSite: () -> Void
+    let onSiteChanged: () -> Void
+
+    @State private var selectedTab: BottomNavScreen = .dashboard
+    @State private var ticketsPreset: TicketPreset?
+    @State private var ticketsPath: [Screen] = []
+    @State private var settingsPath: [Screen] = []
+
+    var body: some View {
+        TabView(selection: $selectedTab) {
+            Tab(BottomNavScreen.dashboard.label, systemImage: BottomNavScreen.dashboard.systemImage, value: .dashboard) {
+                NavigationStack {
+                    DashboardScreen(onOpenPreset: openPreset)
+                }
+            }
+            Tab(BottomNavScreen.tickets.label, systemImage: BottomNavScreen.tickets.systemImage, value: .tickets) {
+                NavigationStack(path: $ticketsPath) {
+                    TicketsScreen(preset: ticketsPreset) { ticketId in
+                        ticketsPath.append(.ticketDetail(ticketId: ticketId, focus: nil))
+                    }
+                    .navigationDestination(for: Screen.self, destination: destination)
+                }
+            }
+            Tab(BottomNavScreen.analytics.label, systemImage: BottomNavScreen.analytics.systemImage, value: .analytics) {
+                NavigationStack { AnalyticsScreen() }
+            }
+            Tab(BottomNavScreen.leaderboard.label, systemImage: BottomNavScreen.leaderboard.systemImage, value: .leaderboard) {
+                NavigationStack { LeaderboardScreen() }
+            }
+            Tab(BottomNavScreen.settings.label, systemImage: BottomNavScreen.settings.systemImage, value: .settings) {
+                NavigationStack(path: $settingsPath) {
+                    SettingsScreen(
+                        onLogout: onLogout,
+                        onAddSite: onAddSite,
+                        onSiteChanged: onSiteChanged,
+                        onOpenReports: { settingsPath.append(.reports) }
+                    )
+                    .navigationDestination(for: Screen.self, destination: destination)
+                }
+            }
+        }
+        .onChange(of: pendingDeepLink, initial: true) { _, link in
+            guard let link else { return }
+            open(link)
+            pendingDeepLink = nil
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ screen: Screen) -> some View {
+        switch screen {
+        case let .ticketDetail(ticketId, focus):
+            TicketDetailScreen(ticketId: ticketId, focus: focus)
+        case .reports:
+            ReportsListScreen { templateId in
+                settingsPath.append(.reportBuilder(templateId: templateId))
+            }
+        case let .reportBuilder(templateId):
+            ReportBuilderScreen(templateId: templateId)
+        }
+    }
+
+    private func openPreset(_ preset: TicketPreset) {
+        ticketsPreset = preset
+        ticketsPath = []
+        selectedTab = .tickets
+    }
+
+    private func open(_ link: DeepLink) {
+        switch link {
+        case let .tab(tab):
+            selectedTab = tab
+        case let .ticket(ticketId, focus):
+            selectedTab = .tickets
+            ticketsPath = [.ticketDetail(ticketId: ticketId, focus: focus)]
+        }
+    }
+}

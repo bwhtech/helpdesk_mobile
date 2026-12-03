@@ -1,0 +1,140 @@
+import Foundation
+import Observation
+
+@Observable
+@MainActor
+final class LoginViewModel {
+    var siteUrl = "https://support.frappe.io" { didSet { siteUrlError = nil; generalError = nil } }
+    var clientId = "" { didSet { clientIdError = nil; generalError = nil } }
+    var apiKey = "" { didSet { apiKeyError = nil; generalError = nil } }
+    var apiSecret = "" { didSet { apiSecretError = nil; generalError = nil } }
+    private(set) var useApiKey = false
+    private(set) var needsClientId = false
+    private(set) var isLoading = false
+    private(set) var siteUrlError: String?
+    private(set) var clientIdError: String?
+    private(set) var apiKeyError: String?
+    private(set) var apiSecretError: String?
+    private(set) var generalError: String?
+    private(set) var isLoginSuccess = false
+
+    private let authRepository: any AuthRepository
+
+    init(authRepository: any AuthRepository) {
+        self.authRepository = authRepository
+    }
+
+    func toggleApiKeyEntry() {
+        useApiKey.toggle()
+        siteUrlError = nil
+        clientIdError = nil
+        apiKeyError = nil
+        apiSecretError = nil
+        generalError = nil
+    }
+
+    /// Resolves the site's client id and returns the authorize URL for the web sign-in session.
+    func signIn() async -> URL? {
+        guard validateSiteUrl() else { return nil }
+        isLoading = true
+        generalError = nil
+
+        let site = siteUrl.trimmingCharacters(in: .whitespaces)
+        let typedClientId = clientId.trimmingCharacters(in: .whitespaces)
+        var resolvedClientId = typedClientId
+        if resolvedClientId.isEmpty {
+            resolvedClientId = await authRepository.discoverOAuthClientId(siteUrl: site) ?? ""
+        }
+        isLoading = false
+
+        guard !resolvedClientId.isEmpty else {
+            needsClientId = true
+            clientIdError = "This site did not publish a client ID. Enter it manually."
+            return nil
+        }
+        clientId = resolvedClientId
+        return URL(string: authRepository.beginOAuthLogin(siteUrl: site, clientId: resolvedClientId))
+    }
+
+    func signInWithApiKey() async {
+        guard validateApiKeyFields() else { return }
+        isLoading = true
+        generalError = nil
+        let result = await authRepository.validateCredentials(
+            siteUrl: siteUrl.trimmingCharacters(in: .whitespaces),
+            apiKey: apiKey.trimmingCharacters(in: .whitespaces),
+            apiSecret: apiSecret.trimmingCharacters(in: .whitespaces)
+        )
+        apply(result, unauthorizedMessage: "Invalid API key or secret")
+    }
+
+    func completeOAuth(redirect: URL) async {
+        let items = URLComponents(url: redirect, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func query(_ name: String) -> String? { items.first { $0.name == name }?.value }
+
+        if let error = query("error") {
+            isLoading = false
+            generalError = authorizationErrorMessage(error)
+            return
+        }
+        guard let code = query("code"), let state = query("state") else {
+            isLoading = false
+            generalError = "Sign-in was not completed"
+            return
+        }
+        isLoading = true
+        generalError = nil
+        apply(
+            await authRepository.completeOAuthLogin(code: code, state: state),
+            unauthorizedMessage: "The site rejected the sign-in"
+        )
+    }
+
+    func onSignInSessionFailed(cancelled: Bool) {
+        isLoading = false
+        generalError = cancelled ? "Sign-in was cancelled" : "Sign-in could not be opened"
+    }
+
+    private func apply(_ result: Result<User, NetworkError>, unauthorizedMessage: String) {
+        isLoading = false
+        switch result {
+        case .success:
+            isLoginSuccess = true
+        case let .failure(error):
+            generalError = switch error {
+            case .unauthorized: unauthorizedMessage
+            case .timeout: "Connection timed out. Check your site URL."
+            case .noInternet: "No internet connection"
+            case let .apiError(message): "Server error: \(message)"
+            case let .unknown(cause):
+                cause.map { "Login failed: \($0)" } ?? "Connection failed. Verify your site URL and credentials."
+            }
+        }
+    }
+
+    private func authorizationErrorMessage(_ error: String) -> String {
+        switch error {
+        case "access_denied": "Sign-in was cancelled"
+        case "invalid_client": "The site does not recognise this client ID"
+        default: "Sign-in failed: \(error)"
+        }
+    }
+
+    private func validateSiteUrl() -> Bool {
+        let site = siteUrl.trimmingCharacters(in: .whitespaces)
+        siteUrlError = if site.isEmpty {
+            "Site URL is required"
+        } else if !site.hasPrefix("https://") {
+            "URL must start with https://"
+        } else {
+            nil
+        }
+        return siteUrlError == nil
+    }
+
+    private func validateApiKeyFields() -> Bool {
+        apiKeyError = apiKey.trimmingCharacters(in: .whitespaces).isEmpty ? "API key is required" : nil
+        apiSecretError = apiSecret.trimmingCharacters(in: .whitespaces).isEmpty ? "API secret is required" : nil
+        return validateSiteUrl() && apiKeyError == nil && apiSecretError == nil
+    }
+}

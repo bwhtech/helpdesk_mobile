@@ -1,0 +1,22 @@
+import SwiftUI
+
+@main
+struct HelpdeskApp: App {
+    @State private var dependencies = AppDependencies()
+    @AppStorage("theme_mode") private var themeMode: ThemeMode = .system
+    @AppStorage("color_scheme") private var colorSchemeKey: String = AppColorScheme.ocean.key
+
+    var body: some Scene {
+        WindowGroup {
+            AppNavGraph()
+                .environment(dependencies)
+                .helpdeskTheme(themeMode: themeMode, colorSchemeKey: colorSchemeKey)
+        }
+    }
+}
+
+@Observable
+@MainActor
+final class AppDependencies {
+    let authRepository: any AuthRepository = StubAuthRepository()
+}
