@@ -17,7 +17,7 @@ struct ReportBuilderMessage: Equatable {
 @Observable
 @MainActor
 final class ReportBuilderViewModel {
-    private(set) var config = ReportConfig.Fields().config
+    private(set) var config = ReportConfig.companion.default()
     private(set) var result: ReportResult?
     private(set) var isLoading = true
     private(set) var templateName = ""
@@ -262,19 +262,17 @@ final class ReportBuilderViewModel {
 extension ReportConfig {
     // Kotlin's data class copy() with every argument spelled out, so one field can change at a time.
     struct Fields {
-        var columns = ReportConfig.companion.DEFAULT_COLUMNS
-        var filters: [ReportFilter] = []
+        var columns: [ReportColumn]
+        var filters: [ReportFilter]
         var groupBy: ReportColumn?
-        var sortBy: ReportColumn? = .created
-        var sortDirection: SortDirection = .desc
-        var dateRange: DateRangePreset = .last30
-        var mode: ReportMode = .detail
-        var aggregates = ReportConfig.companion.DEFAULT_AGGREGATES
-        var chartType: ChartType = .none
+        var sortBy: ReportColumn?
+        var sortDirection: SortDirection
+        var dateRange: DateRangePreset
+        var mode: ReportMode
+        var aggregates: [ReportAggregate]
+        var chartType: ChartType
         var customStart: Kotlinx_datetimeLocalDate?
         var customEnd: Kotlinx_datetimeLocalDate?
-
-        init() {}
 
         init(_ config: ReportConfig) {
             columns = config.columns
