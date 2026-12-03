@@ -3,10 +3,12 @@ package io.github.kaulith.helpdeskanalytics.data.remote.api
 import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
 import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.TokenAuthenticator
 import io.github.kaulith.helpdeskanalytics.util.Constants
+import io.github.kaulith.helpdeskanalytics.util.JvmSynchronized
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.http.HttpHeaders
 import io.ktor.http.parseUrl
+import kotlin.concurrent.Volatile
 
 /**
  * Talks to the helpdesk_push app on the Helpdesk site the app is signed in to,
@@ -20,17 +22,14 @@ class NotificationApiClient(
     private val oAuthClient: OAuthClient,
     private val httpClient: HttpClient
 ) {
-    private var cachedBaseUrl: String? = null
-    private var cachedService: NotificationApiService? = null
+    @Volatile
+    private var cachedService: Pair<String, NotificationApiService>? = null
 
     val service: NotificationApiService
-        @Synchronized get() {
+        @JvmSynchronized get() {
             val baseUrl = pushSiteUrl()
-            cachedService?.takeIf { cachedBaseUrl == baseUrl }?.let { return it }
-            return buildService(baseUrl).also {
-                cachedBaseUrl = baseUrl
-                cachedService = it
-            }
+            cachedService?.takeIf { it.first == baseUrl }?.let { return it.second }
+            return buildService(baseUrl).also { cachedService = baseUrl to it }
         }
 
     /**

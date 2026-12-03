@@ -41,6 +41,7 @@ kotlin {
             api("io.ktor:ktor-client-core:3.6.2")
             api("androidx.room:room-runtime:2.8.5")
             api("androidx.datastore:datastore-preferences-core:1.2.1")
+            api("io.insert-koin:koin-core:4.2.2")
         }
         androidMain.dependencies {
             api("io.ktor:ktor-client-okhttp:3.6.2")

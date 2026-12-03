@@ -3,7 +3,9 @@ package io.github.kaulith.helpdeskanalytics.data.remote.api
 import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
 import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.TokenAuthenticator
 import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.siteAuth
+import io.github.kaulith.helpdeskanalytics.util.JvmSynchronized
 import io.ktor.client.HttpClient
+import kotlin.concurrent.Volatile
 import kotlinx.datetime.TimeZone
 
 class FrappeApiServiceProvider(
@@ -12,35 +14,32 @@ class FrappeApiServiceProvider(
     private val oAuthClient: OAuthClient,
     private val httpClient: HttpClient
 ) : ApiServiceProvider {
-    private var cachedBaseUrl: String? = null
-    private var cachedService: FrappeApiService? = null
+    @Volatile
+    private var cachedService: Pair<String, FrappeApiService>? = null
 
     @Volatile
     private var cachedTimeZone: TimeZone? = null
 
-    @Synchronized
+    @JvmSynchronized
     override fun getService(): FrappeApiService {
         val baseUrl = credentialsManager.siteBaseUrl()
             ?: throw IllegalStateException("No site URL configured")
 
-        if (cachedService != null && cachedBaseUrl == baseUrl) {
-            return cachedService!!
-        }
+        cachedService?.takeIf { it.first == baseUrl }?.let { return it.second }
 
         val client = httpClient.config {
             install(siteAuth(agentSessionManager, credentialsManager))
             install(TokenAuthenticator.plugin(credentialsManager, oAuthClient))
         }
 
-        cachedBaseUrl = baseUrl
-        cachedService = KtorFrappeApiService(client, baseUrl)
+        val service = KtorFrappeApiService(client, baseUrl)
+        cachedService = baseUrl to service
         cachedTimeZone = null
-        return cachedService!!
+        return service
     }
 
     override fun invalidate() {
         cachedService = null
-        cachedBaseUrl = null
         cachedTimeZone = null
     }
 

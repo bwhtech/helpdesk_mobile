@@ -10,6 +10,7 @@ import io.github.kaulith.helpdeskanalytics.domain.model.Comment
 import io.github.kaulith.helpdeskanalytics.domain.model.Team
 import io.github.kaulith.helpdeskanalytics.domain.model.Ticket
 import io.github.kaulith.helpdeskanalytics.domain.model.User
+import kotlin.time.Clock
 
 fun TicketEntity.toDomain(): Ticket = Ticket(
     id = id,
@@ -83,7 +84,7 @@ fun TeamEntity.toDomain(): Team = Team(
 fun Team.toEntity(): TeamEntity = TeamEntity(
     name = name,
     members = members,
-    cachedAt = System.currentTimeMillis()
+    cachedAt = Clock.System.now().toEpochMilliseconds()
 )
 
 fun AgentEntity.toDomain(): Agent = Agent(
@@ -96,7 +97,7 @@ fun Agent.toEntity(): AgentEntity = AgentEntity(
     email = email,
     name = name,
     avatarUrl = avatarUrl,
-    cachedAt = System.currentTimeMillis()
+    cachedAt = Clock.System.now().toEpochMilliseconds()
 )
 
 fun CommentEntity.toDomain(): Comment = Comment(

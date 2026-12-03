@@ -27,6 +27,7 @@ import io.github.kaulith.helpdeskanalytics.domain.model.User
 import io.github.kaulith.helpdeskanalytics.domain.repository.TicketRepository
 import io.github.kaulith.helpdeskanalytics.util.Constants
 import io.github.kaulith.helpdeskanalytics.util.Result
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -105,7 +106,7 @@ class FrappeTicketRepository(
 
         // Check TTL
         val syncedAt = if (assignedTo == null) preferencesManager.lastSync.first() else agentCached?.fetchedAt ?: 0L
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         if (cached.isNotEmpty() && (now - syncedAt) < Constants.CACHE_TTL_TICKETS) {
             return@flow
         }
@@ -148,7 +149,7 @@ class FrappeTicketRepository(
         }
 
         val isFresh = cached != null &&
-                System.currentTimeMillis() - cached.fetchedAt < Constants.CACHE_TTL_TICKETS
+                Clock.System.now().toEpochMilliseconds() - cached.fetchedAt < Constants.CACHE_TTL_TICKETS
         if (!force && isFresh) {
             return@flow
         }
@@ -199,7 +200,7 @@ class FrappeTicketRepository(
     ): AgentCounts = agentCountsMutex.withLock {
         val cached = agentCountsByPeriod[key]
         if (!force && cached != null &&
-            System.currentTimeMillis() - cached.fetchedAt < Constants.CACHE_TTL_TICKETS
+            Clock.System.now().toEpochMilliseconds() - cached.fetchedAt < Constants.CACHE_TTL_TICKETS
         ) {
             return@withLock cached.counts
         }
@@ -214,7 +215,7 @@ class FrappeTicketRepository(
             }.awaitAll()
         }.toMap()
 
-        val fetchedAt = System.currentTimeMillis()
+        val fetchedAt = Clock.System.now().toEpochMilliseconds()
         AgentCounts(names, resolved).also {
             agentCountsByPeriod[key] = TimestampedCounts(it, fetchedAt)
             if (key == ALL_TIME_KEY) {
@@ -280,7 +281,7 @@ class FrappeTicketRepository(
 
         // Check TTL
         val userSyncedAt = preferencesManager.userSyncedAt.first()
-        val now = System.currentTimeMillis()
+        val now = Clock.System.now().toEpochMilliseconds()
         if (cached != null && (now - userSyncedAt) < Constants.CACHE_TTL_USER) {
             return@flow
         }
@@ -291,7 +292,7 @@ class FrappeTicketRepository(
             val userDto = service.getUser(email).data
             val user = userDto.toDomain()
             userDao.upsertUser(user.toEntity())
-            preferencesManager.setUserSyncedAt(System.currentTimeMillis())
+            preferencesManager.setUserSyncedAt(Clock.System.now().toEpochMilliseconds())
             emit(Result.Success(user))
         } catch (e: Exception) {
             if (cached == null) {
@@ -348,7 +349,7 @@ class FrappeTicketRepository(
         val siteTimeZone = apiServiceProvider.siteTimeZone()
         val tickets = apiServiceProvider.getService().getTickets().data.map { dto -> dto.toDomain(siteTimeZone) }
         ticketDao.replaceAll(tickets.map { it.toEntity() })
-        preferencesManager.setLastSync(System.currentTimeMillis())
+        preferencesManager.setLastSync(Clock.System.now().toEpochMilliseconds())
         return tickets
     }
 
@@ -358,14 +359,14 @@ class FrappeTicketRepository(
             .getTickets(filters = """[["_assign","like","%$agentEmail%"]]""")
             .data.map { dto -> dto.toDomain(siteTimeZone) }
         agentTicketsMutex.withLock {
-            agentTicketsByEmail[agentEmail] = TimestampedTickets(tickets, System.currentTimeMillis())
+            agentTicketsByEmail[agentEmail] = TimestampedTickets(tickets, Clock.System.now().toEpochMilliseconds())
         }
         return tickets
     }
 
     private suspend fun replaceInAgentTickets(ticket: Ticket) = agentTicketsMutex.withLock {
-        agentTicketsByEmail.replaceAll { _, entry ->
-            entry.copy(tickets = entry.tickets.map { if (it.id == ticket.id) ticket else it })
+        agentTicketsByEmail.entries.forEach { entry ->
+            entry.setValue(entry.value.copy(tickets = entry.value.tickets.map { if (it.id == ticket.id) ticket else it }))
         }
     }
 

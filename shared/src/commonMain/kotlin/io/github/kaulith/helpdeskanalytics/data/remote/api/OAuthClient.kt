@@ -1,14 +1,14 @@
 package io.github.kaulith.helpdeskanalytics.data.remote.api
 
-import android.net.Uri
-import android.util.Base64
-import android.util.Log
 import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.OAuthTokenDto
+import io.github.kaulith.helpdeskanalytics.util.JvmSynchronized
+import io.github.kaulith.helpdeskanalytics.util.debugLog
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ResponseException
-import java.security.MessageDigest
-import java.security.SecureRandom
+import io.ktor.http.encodeURLParameter
+import kotlin.concurrent.Volatile
+import kotlin.io.encoding.Base64
 
 /**
  * The authorization-code half of the Frappe OAuth2 flow: builds the authorize URL,
@@ -19,8 +19,8 @@ class OAuthClient(
     private val httpClient: HttpClient
 ) {
 
-    private var cachedBaseUrl: String? = null
-    private var cachedService: OAuthService? = null
+    @Volatile
+    private var cachedService: Pair<String, OAuthService>? = null
 
     /**
      * Starts a sign-in. The site URL, client id, state and code verifier are stored
@@ -34,18 +34,16 @@ class OAuthClient(
 
         credentialsManager.saveOAuthRequest(CredentialsManager.OAuthRequest(site, clientId, state, verifier))
 
-        return Uri.parse(site)
-            .buildUpon()
-            .appendEncodedPath(AUTHORIZE_PATH)
-            .appendQueryParameter("client_id", clientId)
-            .appendQueryParameter("response_type", "code")
-            .appendQueryParameter("scope", SCOPE)
-            .appendQueryParameter("redirect_uri", REDIRECT_URI)
-            .appendQueryParameter("state", state)
-            .appendQueryParameter("code_challenge", codeChallenge(verifier))
-            .appendQueryParameter("code_challenge_method", "S256")
-            .build()
-            .toString()
+        val query = listOf(
+            "client_id" to clientId,
+            "response_type" to "code",
+            "scope" to SCOPE,
+            "redirect_uri" to REDIRECT_URI,
+            "state" to state,
+            "code_challenge" to codeChallenge(verifier),
+            "code_challenge_method" to "S256"
+        ).joinToString("&") { (name, value) -> "$name=${value.encodeURLParameter()}" }
+        return "$site/$AUTHORIZE_PATH?$query"
     }
 
     /**
@@ -56,7 +54,7 @@ class OAuthClient(
         try {
             service(siteUrl.trimEnd('/')).getClientId().message.clientId?.takeIf { it.isNotBlank() }
         } catch (e: Exception) {
-            Log.d(TAG, "Client id discovery failed", e)
+            debugLog(TAG, "Client id discovery failed", e)
             null
         }
 
@@ -100,7 +98,7 @@ class OAuthClient(
             if (e.response.status.value in REFRESH_REJECTED) credentialsManager.clearOAuthSession(profileId)
             null
         } catch (e: Exception) {
-            Log.d(TAG, "Token refresh failed", e)
+            debugLog(TAG, "Token refresh failed", e)
             null
         }
     }
@@ -109,31 +107,19 @@ class OAuthClient(
         service(siteUrl).revokeToken(accessToken)
     }
 
-    @Synchronized
+    @JvmSynchronized
     private fun service(siteUrl: String): OAuthService {
         val baseUrl = if (siteUrl.endsWith("/")) siteUrl else "$siteUrl/"
-        cachedService?.takeIf { cachedBaseUrl == baseUrl }?.let { return it }
-
-        val service = KtorOAuthService(httpClient, baseUrl)
-
-        cachedBaseUrl = baseUrl
-        cachedService = service
-        return service
+        cachedService?.takeIf { it.first == baseUrl }?.let { return it.second }
+        return KtorOAuthService(httpClient, baseUrl).also { cachedService = baseUrl to it }
     }
 
-    private fun randomUrlSafe(byteCount: Int): String {
-        val bytes = ByteArray(byteCount)
-        SecureRandom().nextBytes(bytes)
-        return bytes.urlSafeBase64()
-    }
+    private fun randomUrlSafe(byteCount: Int): String = secureRandomBytes(byteCount).urlSafeBase64()
 
-    private fun codeChallenge(verifier: String): String =
-        MessageDigest.getInstance("SHA-256")
-            .digest(verifier.toByteArray(Charsets.US_ASCII))
-            .urlSafeBase64()
+    private fun codeChallenge(verifier: String): String = sha256(verifier.encodeToByteArray()).urlSafeBase64()
 
     private fun ByteArray.urlSafeBase64(): String =
-        Base64.encodeToString(this, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(this)
 
     companion object {
         const val REDIRECT_URI = "helpdesk://oauth/callback"

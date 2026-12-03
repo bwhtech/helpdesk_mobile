@@ -52,7 +52,8 @@ object ReportEngine {
             if (config.sortDirection == SortDirection.ASC) naturalOrder() else reverseOrder()
         val groups = config.groupBy?.let { groupColumn ->
             rows.groupBy { groupColumn.display(it) }
-                .toSortedMap(labelOrder)
+                .entries
+                .sortedWith(compareBy(labelOrder) { it.key })
                 .map { (label, group) ->
                     ReportGroup(label, group.map { t -> columns.map { c -> c.display(t) } })
                 }
