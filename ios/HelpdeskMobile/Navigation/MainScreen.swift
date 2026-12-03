@@ -7,6 +7,7 @@ struct MainScreen: View {
     let onAddSite: () -> Void
     let onSiteChanged: () -> Void
 
+    @Environment(AppDependencies.self) private var dependencies
     @State private var selectedTab: BottomNavScreen = .dashboard
     @State private var ticketsPreset: TicketPreset?
     @State private var ticketsPath: [Screen] = []
@@ -16,7 +17,11 @@ struct MainScreen: View {
         TabView(selection: $selectedTab) {
             Tab(BottomNavScreen.dashboard.label, systemImage: BottomNavScreen.dashboard.systemImage, value: .dashboard) {
                 NavigationStack {
-                    DashboardScreen(onOpenPreset: openPreset)
+                    DashboardScreen(
+                        ticketRepository: dependencies.ticketRepository,
+                        agentRepository: dependencies.agentRepository,
+                        onOpenPreset: openPreset
+                    )
                 }
             }
             Tab(BottomNavScreen.tickets.label, systemImage: BottomNavScreen.tickets.systemImage, value: .tickets) {

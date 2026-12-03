@@ -20,4 +20,6 @@ struct HelpdeskApp: App {
 @MainActor
 final class AppDependencies {
     let authRepository: any AuthRepository = StubAuthRepository()
+    let ticketRepository: any TicketRepository = StubTicketRepository()
+    let agentRepository: any AgentRepository = StubAgentRepository()
 }
