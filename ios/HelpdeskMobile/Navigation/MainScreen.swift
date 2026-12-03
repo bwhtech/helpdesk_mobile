@@ -35,7 +35,12 @@ struct MainScreen: View {
                 }
             }
             Tab(BottomNavScreen.analytics.label, systemImage: BottomNavScreen.analytics.systemImage, value: .analytics) {
-                NavigationStack { AnalyticsScreen() }
+                NavigationStack {
+                    AnalyticsScreen(
+                        ticketRepository: dependencies.ticketRepository,
+                        agentRepository: dependencies.agentRepository
+                    )
+                }
             }
             Tab(BottomNavScreen.leaderboard.label, systemImage: BottomNavScreen.leaderboard.systemImage, value: .leaderboard) {
                 NavigationStack { LeaderboardScreen() }
