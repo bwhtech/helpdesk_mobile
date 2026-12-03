@@ -20,7 +20,7 @@ struct ReportBuilderScreen: View {
         reportDataRepository: any ReportDataRepository,
         reportRepository: any ReportRepository,
         agentRepository: any AgentRepository,
-        pipeline: any ReportPipeline
+        pipeline: ReportPipeline
     ) {
         self.templateId = templateId
         _viewModel = State(initialValue: ReportBuilderViewModel(

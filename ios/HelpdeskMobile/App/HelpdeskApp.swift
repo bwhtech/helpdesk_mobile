@@ -3,9 +3,14 @@ import SwiftUI
 
 @main
 struct HelpdeskApp: App {
-    @State private var dependencies = AppDependencies()
+    @State private var dependencies: AppDependencies
     @AppStorage("theme_mode") private var themeMode: ThemeMode = .system
     @AppStorage("color_scheme") private var colorSchemeKey: String = AppColorScheme.ocean.key
+
+    init() {
+        KoinIos.shared.start()
+        _dependencies = State(initialValue: AppDependencies())
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -16,16 +21,17 @@ struct HelpdeskApp: App {
     }
 }
 
+// Every read resolves through Koin, so after a site switch it returns the new profile's repository.
 @Observable
 @MainActor
 final class AppDependencies {
-    let authRepository: any AuthRepository = StubAuthRepository()
-    let ticketRepository: any TicketRepository = StubTicketRepository()
-    let agentRepository: any AgentRepository = StubAgentRepository()
-    let teamRepository: any TeamRepository = StubTeamRepository()
-    let reportRepository: any ReportRepository = StubReportRepository()
-    let reportDataRepository: any ReportDataRepository = StubReportDataRepository()
-    let reportPipeline: any ReportPipeline = StubReportPipeline()
-    // The credentials store arrives with shared S4; until then the site in use is canned.
-    let activeSiteUrl: String? = "https://helpdesk.example.com"
+    var authRepository: any AuthRepository { Repositories.shared.auth }
+    var ticketRepository: any TicketRepository { Repositories.shared.tickets }
+    var agentRepository: any AgentRepository { Repositories.shared.agents }
+    var teamRepository: any TeamRepository { Repositories.shared.teams }
+    var reportRepository: any ReportRepository { Repositories.shared.reports }
+    var reportDataRepository: any ReportDataRepository { Repositories.shared.reportData }
+    let reportPipeline = ReportPipeline()
+    // Shared exposes no credentials accessor yet; Settings shows no active site until it does.
+    let activeSiteUrl: String? = nil
 }

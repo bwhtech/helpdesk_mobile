@@ -112,15 +112,28 @@ final class LoginViewModel {
             isLoading = false
         case let .error(failure):
             isLoading = false
-            generalError = switch NetworkError(failure.exception) {
-            case .unauthorized: unauthorizedMessage
-            case .timeout: "Connection timed out. Check your site URL."
-            case .noInternet: "No internet connection"
-            case let .apiError(message): "Server error: \(message)"
-            case let .unknown(cause):
-                cause.map { "Login failed: \($0)" } ?? "Connection failed. Verify your site URL and credentials."
-            }
+            generalError = failureMessage(failure.exception, unauthorizedMessage: unauthorizedMessage)
         }
+    }
+
+    private func failureMessage(_ exception: KotlinThrowable, unauthorizedMessage: String) -> String {
+        guard let error = exception as? NetworkError else {
+            return "Connection failed. Verify your site URL and credentials."
+        }
+        return switch onEnum(of: error) {
+        case .unauthorized: unauthorizedMessage
+        case .timeout: "Connection timed out. Check your site URL."
+        case .noInternet: "No internet connection"
+        case let .apiError(apiError): "Server error: \(apiError.message)"
+        case let .unknown(unknown): loginFailureMessage(unknown.cause)
+        }
+    }
+
+    private func loginFailureMessage(_ cause: KotlinThrowable?) -> String {
+        guard let cause else { return "Connection failed. Verify your site URL and credentials." }
+        let detail = cause.message.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+            ?? String(describing: type(of: cause))
+        return "Login failed: \(detail)"
     }
 
     private func authorizationErrorMessage(_ error: String) -> String {

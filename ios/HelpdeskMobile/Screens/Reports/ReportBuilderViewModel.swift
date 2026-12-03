@@ -31,7 +31,7 @@ final class ReportBuilderViewModel {
     private let reportDataRepository: any ReportDataRepository
     private let reportRepository: any ReportRepository
     private let agentRepository: any AgentRepository
-    private let pipeline: any ReportPipeline
+    private let pipeline: ReportPipeline
     private var templateId: Int64?
     private var started = false
     private var data: (any ReportData)?
@@ -44,7 +44,7 @@ final class ReportBuilderViewModel {
         reportDataRepository: any ReportDataRepository,
         reportRepository: any ReportRepository,
         agentRepository: any AgentRepository,
-        pipeline: any ReportPipeline
+        pipeline: ReportPipeline
     ) {
         self.reportDataRepository = reportDataRepository
         self.reportRepository = reportRepository
