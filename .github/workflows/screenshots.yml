@@ -34,7 +34,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
 
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       # Rendering differs between macOS and Linux, so references only ever come from this runner.
       - name: Download the develop screenshots
@@ -46,7 +46,7 @@ jobs:
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow screenshots.yml --branch develop \
             --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           if [ -n "$run_id" ] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
-            --name screenshots --dir app/build/outputs/roborazzi; then
+            --name screenshots --dir android/build/outputs/roborazzi; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -61,7 +61,7 @@ jobs:
       - name: Summarise
         if: github.event_name == 'pull_request'
         run: |
-          summary=app/build/test-results/roborazzi/debug/results-summary.json
+          summary=android/build/test-results/roborazzi/debug/results-summary.json
           if [ "${{ steps.baseline.outputs.found }}" != "true" ]; then
             echo "No develop screenshots yet; the artifact holds this pull request's screens." >> "$GITHUB_STEP_SUMMARY"
           elif [ "$(jq '.summary.changed + .summary.added' "$summary")" = "0" ]; then
@@ -75,5 +75,5 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: screenshots
-          path: app/build/outputs/roborazzi
+          path: android/build/outputs/roborazzi
           retention-days: 90

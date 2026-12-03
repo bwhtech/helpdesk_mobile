@@ -35,13 +35,13 @@ jobs:
       # forks cannot read it. The sample carries the package name, which is all
       # the google-services plugin needs to generate resources for a debug build.
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       - name: Build
         run: ./gradlew assembleDebug
 
       - name: Check the room schema is committed
-        run: git diff --exit-code -- app/schemas
+        run: git diff --exit-code -- android/schemas
 
       - name: Lint
         run: ./gradlew lintDebug
@@ -53,7 +53,7 @@ jobs:
         if: always()
         uses: mikepenz/action-junit-report@a9170d5795813c01ab4901ffb045b52bab4ab09d # v6.5.0
         with:
-          report_paths: app/build/test-results/testDebugUnitTest/TEST-*.xml
+          report_paths: android/build/test-results/testDebugUnitTest/TEST-*.xml
           detailed_summary: true
 
       # Exercises the proguard rules, which the release tag would otherwise hit first.
@@ -66,8 +66,8 @@ jobs:
         with:
           name: build-reports
           path: |
-            app/build/reports/tests/testDebugUnitTest
-            app/build/reports/lint-results-debug.html
+            android/build/reports/tests/testDebugUnitTest
+            android/build/reports/lint-results-debug.html
 
   detekt:
     runs-on: ubuntu-latest
@@ -86,7 +86,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
 
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       - name: Detekt
         run: ./gradlew detekt
@@ -96,7 +96,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: detekt-report
-          path: app/build/reports/detekt/detekt.html
+          path: android/build/reports/detekt/detekt.html
 
   emulator-tests:
     runs-on: ubuntu-latest
@@ -116,7 +116,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
 
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       - name: Enable KVM
         run: |
@@ -164,7 +164,7 @@ jobs:
         if: always()
         uses: mikepenz/action-junit-report@a9170d5795813c01ab4901ffb045b52bab4ab09d # v6.5.0
         with:
-          report_paths: app/build/outputs/androidTest-results/connected/**/TEST-*.xml
+          report_paths: android/build/outputs/androidTest-results/connected/**/TEST-*.xml
           check_name: Emulator test report
           detailed_summary: true
 
@@ -174,6 +174,6 @@ jobs:
         with:
           name: emulator-test-results
           path: |
-            app/build/outputs/connected_android_test_additional_output
-            app/build/reports/androidTests/connected
+            android/build/outputs/connected_android_test_additional_output
+            android/build/reports/androidTests/connected
             logcat.txt

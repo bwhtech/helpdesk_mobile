@@ -105,8 +105,8 @@ app still works; you just refresh by hand.
 
 1. Copy `local.properties.sample` to `local.properties` and set `sdk.dir`.
 2. Create a Firebase project, add an Android app for your package name, and put
-   the downloaded `google-services.json` in `app/`. The file is untracked;
-   `app/google-services.json.sample` shows the shape.
+   the downloaded `google-services.json` in `android/`. The file is untracked;
+   `android/google-services.json.sample` shows the shape.
 3. `./gradlew assembleDebug`.
 
 For a signed release build, fill in the `release.*` keys in `local.properties`

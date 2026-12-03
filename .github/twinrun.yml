@@ -2,11 +2,13 @@ app:
   id: io.github.kaulith.helpdeskanalytics
 build:
   command: >-
-    sed -e 's/YOUR_MOBILESDK_APP_ID/1:000000000000:android:0000000000000000/'
+    module=$([ -d android ] && echo android || echo app)
+    && sed -e 's/YOUR_MOBILESDK_APP_ID/1:000000000000:android:0000000000000000/'
     -e 's/YOUR_FIREBASE_ANDROID_API_KEY/A00000000000000000000000000000000000000/'
-    app/google-services.json.sample > app/google-services.json
-    && ./gradlew :app:assembleDebug
-  apk: app/build/outputs/apk/debug/app-debug.apk
+    $module/google-services.json.sample > $module/google-services.json
+    && ./gradlew :$module:assembleDebug
+    && mkdir -p build && cp $module/build/outputs/apk/debug/$module-debug.apk build/twinrun-debug.apk
+  apk: build/twinrun-debug.apk
 backend:
   hosts:
     - dev.localhost

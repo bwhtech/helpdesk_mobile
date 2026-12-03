@@ -37,7 +37,7 @@ jobs:
           build-mode: manual
 
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       - name: Build
         run: ./gradlew assembleDebug
