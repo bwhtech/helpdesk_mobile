@@ -4,19 +4,22 @@ import SwiftUI
 @main
 struct HelpdeskApp: App {
     @State private var dependencies: AppDependencies
-    @AppStorage("theme_mode") private var themeMode: ThemeMode = .system
-    @AppStorage("color_scheme") private var colorSchemeKey: String = AppColorScheme.ocean.key
+    @State private var themePreferences: ThemePreferences
 
     init() {
         KoinIos.shared.start()
         _dependencies = State(initialValue: AppDependencies())
+        _themePreferences = State(initialValue: ThemePreferences())
     }
 
     var body: some Scene {
         WindowGroup {
             AppNavGraph()
                 .environment(dependencies)
-                .helpdeskTheme(themeMode: themeMode, colorSchemeKey: colorSchemeKey)
+                .environment(themePreferences)
+                .helpdeskTheme(themeMode: themePreferences.themeMode, colorSchemeKey: themePreferences.colorSchemeKey)
+                .task { await themePreferences.observeThemeMode() }
+                .task { await themePreferences.observeColorScheme() }
         }
     }
 }

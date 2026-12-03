@@ -9,8 +9,7 @@ struct SettingsScreen: View {
 
     @State private var viewModel: SettingsViewModel
     @State private var showsSiteSheet = false
-    @AppStorage("theme_mode") private var themeMode: ThemeMode = .system
-    @AppStorage("color_scheme") private var colorSchemeKey: String = AppColorScheme.ocean.key
+    @Environment(ThemePreferences.self) private var themePreferences
     @Environment(AgentSwitcherViewModel.self) private var agentSwitcher
     @Environment(\.appColors) private var colors
 
@@ -73,12 +72,12 @@ struct SettingsScreen: View {
             }
 
             Section("Appearance") {
-                Picker("Theme", selection: $themeMode) {
+                Picker("Theme", selection: Binding(get: { themePreferences.themeMode }, set: themePreferences.setThemeMode)) {
                     Text("System default").tag(ThemeMode.system)
                     Text("Light").tag(ThemeMode.light)
                     Text("Dark").tag(ThemeMode.dark)
                 }
-                Picker("Accent", selection: $colorSchemeKey) {
+                Picker("Accent", selection: Binding(get: { themePreferences.colorSchemeKey }, set: themePreferences.setColorScheme)) {
                     ForEach(AppColorScheme.allCases) { scheme in
                         Label {
                             Text(scheme.label)
