@@ -63,7 +63,12 @@ struct MainScreen: View {
     private func destination(_ screen: Screen) -> some View {
         switch screen {
         case let .ticketDetail(ticketId, focus):
-            TicketDetailScreen(ticketId: ticketId, focus: focus)
+            TicketDetailScreen(
+                ticketId: ticketId,
+                focus: focus,
+                ticketRepository: dependencies.ticketRepository,
+                agentRepository: dependencies.agentRepository
+            )
         case .reports:
             ReportsListScreen { templateId in
                 settingsPath.append(.reportBuilder(templateId: templateId))

@@ -343,32 +343,12 @@ private struct FeedbackToast: View {
     let event: TicketListEvent
     let onUndo: (Status, String) -> Void
     let onTimeout: () -> Void
-    @Environment(\.appColors) private var colors
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack {
-            Text(message)
-                .font(.subheadline)
-            Spacer()
-            if case let .statusChanged(ticketId, previous) = event {
-                Button("Undo") {
-                    onUndo(previous, ticketId)
-                    onTimeout()
-                }
-                .font(.subheadline.weight(.semibold))
-                .frame(minWidth: 44, minHeight: 44)
-            }
-        }
-        .padding(.horizontal, Spacing.base)
-        .padding(.vertical, Spacing.xs)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: FrappeRadius.md))
-        .padding(.horizontal, Spacing.base)
-        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-        .task(id: event) {
-            AccessibilityNotification.Announcement(message).post()
-            try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled { onTimeout() }
+        if case let .statusChanged(ticketId, previous) = event {
+            Toast(message: message, trigger: event, actionLabel: "Undo", action: { onUndo(previous, ticketId) }, onTimeout: onTimeout)
+        } else {
+            Toast(message: message, trigger: event, onTimeout: onTimeout)
         }
     }
 

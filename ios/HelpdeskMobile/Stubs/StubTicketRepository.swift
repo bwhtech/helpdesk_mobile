@@ -32,7 +32,8 @@ final class StubTicketRepository: NSObject, TicketRepository, @unchecked Sendabl
     }
 
     func __getConversation(ticketId: String) async throws -> Shared.Result<TicketConversation> {
-        stubError("No conversation in stub data")
+        try await Task.sleep(for: .milliseconds(400))
+        return ResultSuccess(data: StubData.conversation(ticketId: ticketId))
     }
 
     func __getCachedComments(ticketId: String) async throws -> [Comment] { [] }
