@@ -1,8 +1,6 @@
 package io.github.kaulith.helpdeskanalytics.domain.model.report
 
 import io.github.kaulith.helpdeskanalytics.domain.model.Ticket
-import com.google.gson.annotations.JsonAdapter
-import com.google.gson.annotations.SerializedName
 import kotlin.time.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlin.time.Instant
@@ -10,21 +8,24 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.todayIn
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 enum class FilterOperator(val label: String) {
-    @SerializedName("EQUALS")
+    @SerialName("EQUALS")
     EQUALS("is"),
 
-    @SerializedName("NOT_EQUALS")
+    @SerialName("NOT_EQUALS")
     NOT_EQUALS("is not"),
 
-    @SerializedName("CONTAINS")
+    @SerialName("CONTAINS")
     CONTAINS("contains"),
 
-    @SerializedName("GREATER_THAN")
+    @SerialName("GREATER_THAN")
     GREATER_THAN("greater than"),
 
-    @SerializedName("LESS_THAN")
+    @SerialName("LESS_THAN")
     LESS_THAN("less than");
 
     companion object {
@@ -37,97 +38,101 @@ enum class FilterOperator(val label: String) {
     }
 }
 
+@Serializable
 data class ReportFilter(
-    @SerializedName("column") val column: ReportColumn,
-    @SerializedName("operator") val operator: FilterOperator,
-    @SerializedName("value") val value: String
+    @SerialName("column") val column: ReportColumn,
+    @SerialName("operator") val operator: FilterOperator,
+    @SerialName("value") val value: String
 )
 
+@Serializable
 enum class SortDirection {
-    @SerializedName("ASC")
+    @SerialName("ASC")
     ASC,
 
-    @SerializedName("DESC")
+    @SerialName("DESC")
     DESC
 }
 
+@Serializable
 enum class DateRangePreset(val label: String) {
-    @SerializedName("ALL")
+    @SerialName("ALL")
     ALL("All time"),
 
-    @SerializedName("TODAY")
+    @SerialName("TODAY")
     TODAY("Today"),
 
-    @SerializedName("LAST_7")
+    @SerialName("LAST_7")
     LAST_7("Last 7 days"),
 
-    @SerializedName("LAST_30")
+    @SerialName("LAST_30")
     LAST_30("Last 30 days"),
 
-    @SerializedName("THIS_MONTH")
+    @SerialName("THIS_MONTH")
     THIS_MONTH("This month"),
 
-    @SerializedName("CUSTOM")
+    @SerialName("CUSTOM")
     CUSTOM("Custom range")
 }
 
 /** How a report reads the data: one row per ticket, or one row per group. */
+@Serializable
 enum class ReportMode(val label: String) {
-    @SerializedName("DETAIL")
+    @SerialName("DETAIL")
     DETAIL("Tickets"),
 
-    @SerializedName("SUMMARY")
+    @SerialName("SUMMARY")
     SUMMARY("Summary")
 }
 
+@Serializable
 enum class AggregateFunction(val label: String) {
-    @SerializedName("COUNT")
+    @SerialName("COUNT")
     COUNT("Count"),
 
-    @SerializedName("SUM")
+    @SerialName("SUM")
     SUM("Sum"),
 
-    @SerializedName("AVG")
+    @SerialName("AVG")
     AVG("Average")
 }
 
 /** [column] is null for [AggregateFunction.COUNT], which counts rows rather than values. */
+@Serializable
 data class ReportAggregate(
-    @SerializedName("function") val function: AggregateFunction,
-    @SerializedName("column") val column: ReportColumn? = null
+    @SerialName("function") val function: AggregateFunction,
+    @SerialName("column") val column: ReportColumn? = null
 ) {
     val label: String
         get() = column?.let { "${function.label} of ${it.label}" } ?: "Ticket count"
 }
 
+@Serializable
 enum class ChartType(val label: String) {
-    @SerializedName("NONE")
+    @SerialName("NONE")
     NONE("No chart"),
 
-    @SerializedName("BAR")
+    @SerialName("BAR")
     BAR("Bar chart"),
 
-    @SerializedName("DONUT")
+    @SerialName("DONUT")
     DONUT("Donut chart")
 }
 
 /** Full definition of a report: what a saved template stores. */
+@Serializable
 data class ReportConfig(
-    @SerializedName("columns") val columns: List<ReportColumn> = DEFAULT_COLUMNS,
-    @SerializedName("filters") val filters: List<ReportFilter> = emptyList(),
-    @SerializedName("groupBy") val groupBy: ReportColumn? = null,
-    @SerializedName("sortBy") val sortBy: ReportColumn? = ReportColumn.CREATED,
-    @SerializedName("sortDirection") val sortDirection: SortDirection = SortDirection.DESC,
-    @SerializedName("dateRange") val dateRange: DateRangePreset = DateRangePreset.LAST_30,
-    @SerializedName("mode") val mode: ReportMode = ReportMode.DETAIL,
-    @SerializedName("aggregates") val aggregates: List<ReportAggregate> = DEFAULT_AGGREGATES,
-    @SerializedName("chartType") val chartType: ChartType = ChartType.NONE,
-    @SerializedName("customStart")
-    @field:JsonAdapter(LocalDateAdapter::class)
-    val customStart: LocalDate? = null,
-    @SerializedName("customEnd")
-    @field:JsonAdapter(LocalDateAdapter::class)
-    val customEnd: LocalDate? = null
+    @SerialName("columns") val columns: List<ReportColumn> = DEFAULT_COLUMNS,
+    @SerialName("filters") val filters: List<ReportFilter> = emptyList(),
+    @SerialName("groupBy") val groupBy: ReportColumn? = null,
+    @SerialName("sortBy") val sortBy: ReportColumn? = ReportColumn.CREATED,
+    @SerialName("sortDirection") val sortDirection: SortDirection = SortDirection.DESC,
+    @SerialName("dateRange") val dateRange: DateRangePreset = DateRangePreset.LAST_30,
+    @SerialName("mode") val mode: ReportMode = ReportMode.DETAIL,
+    @SerialName("aggregates") val aggregates: List<ReportAggregate> = DEFAULT_AGGREGATES,
+    @SerialName("chartType") val chartType: ChartType = ChartType.NONE,
+    @SerialName("customStart") val customStart: LocalDate? = null,
+    @SerialName("customEnd") val customEnd: LocalDate? = null
 ) {
     /** Inclusive local-date bounds on ticket creation, or null to cover every ticket. */
     fun dateBounds(

@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.jsonPrimitive
 
 class FrappeReportDataRepository(
     private val apiServiceProvider: ApiServiceProvider
@@ -38,9 +40,10 @@ class FrappeReportDataRepository(
                         orderBy = "$frappeField asc"
                     ).message
                     val values = rows.mapNotNull { row ->
-                        row.get(frappeField)
-                            ?.takeIf { !it.isJsonNull }
-                            ?.asString
+                        row[frappeField]
+                            ?.takeIf { it !is JsonNull }
+                            ?.jsonPrimitive
+                            ?.content
                             ?.takeIf(String::isNotBlank)
                     }
                     distinctByField[frappeField] = values

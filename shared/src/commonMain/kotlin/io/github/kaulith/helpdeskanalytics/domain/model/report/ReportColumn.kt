@@ -1,14 +1,19 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package io.github.kaulith.helpdeskanalytics.domain.model.report
 
 import io.github.kaulith.helpdeskanalytics.domain.model.Ticket
 import io.github.kaulith.helpdeskanalytics.domain.model.agentResolutionSla
 import io.github.kaulith.helpdeskanalytics.domain.model.firstResponseSla
 import io.github.kaulith.helpdeskanalytics.domain.model.resolutionSla
-import com.google.gson.annotations.SerializedName
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 enum class ColumnType { TEXT, NUMBER, DATE, BOOL }
 
@@ -20,6 +25,7 @@ enum class ColumnType { TEXT, NUMBER, DATE, BOOL }
  * computed in Kotlin, so the server can neither filter, group, nor aggregate
  * them, so those reports have to run over fetched rows.
  */
+@Serializable
 enum class ReportColumn(
     val key: String,
     val label: String,
@@ -27,76 +33,76 @@ enum class ReportColumn(
     val frappeField: String? = null,
     private val secondsPerUnit: Double = 1.0
 ) {
-    @SerializedName(value = "id", alternate = ["ID"])
+    @SerialName("id") @JsonNames("ID")
     ID("id", "Ticket ID", ColumnType.TEXT, "name"),
 
-    @SerializedName(value = "subject", alternate = ["SUBJECT"])
+    @SerialName("subject") @JsonNames("SUBJECT")
     SUBJECT("subject", "Subject", ColumnType.TEXT, "subject"),
 
-    @SerializedName(value = "status", alternate = ["STATUS"])
+    @SerialName("status") @JsonNames("STATUS")
     STATUS("status", "Status", ColumnType.TEXT, "status"),
 
-    @SerializedName(value = "priority", alternate = ["PRIORITY"])
+    @SerialName("priority") @JsonNames("PRIORITY")
     PRIORITY("priority", "Priority", ColumnType.TEXT, "priority"),
 
-    @SerializedName(value = "agent", alternate = ["AGENT"])
+    @SerialName("agent") @JsonNames("AGENT")
     AGENT("agent", "Assigned agent", ColumnType.TEXT, "_assign"),
 
-    @SerializedName(value = "customer", alternate = ["CUSTOMER"])
+    @SerialName("customer") @JsonNames("CUSTOMER")
     CUSTOMER("customer", "Customer", ColumnType.TEXT, "customer"),
 
-    @SerializedName(value = "ticket_type", alternate = ["TICKET_TYPE"])
+    @SerialName("ticket_type") @JsonNames("TICKET_TYPE")
     TICKET_TYPE("ticket_type", "Type", ColumnType.TEXT, "ticket_type"),
 
-    @SerializedName(value = "sla", alternate = ["SLA"])
+    @SerialName("sla") @JsonNames("SLA")
     SLA("sla", "SLA policy", ColumnType.TEXT, "sla"),
 
-    @SerializedName(value = "sla_status", alternate = ["SLA_STATUS"])
+    @SerialName("sla_status") @JsonNames("SLA_STATUS")
     SLA_STATUS("sla_status", "SLA status", ColumnType.TEXT, "agreement_status"),
 
-    @SerializedName(value = "first_response_sla", alternate = ["FIRST_RESPONSE_SLA"])
+    @SerialName("first_response_sla") @JsonNames("FIRST_RESPONSE_SLA")
     FIRST_RESPONSE_SLA("first_response_sla", "First response SLA", ColumnType.TEXT),
 
-    @SerializedName(value = "resolution_sla", alternate = ["RESOLUTION_SLA"])
+    @SerialName("resolution_sla") @JsonNames("RESOLUTION_SLA")
     RESOLUTION_SLA("resolution_sla", "Resolution SLA", ColumnType.TEXT),
 
-    @SerializedName(value = "agent_resolution_sla", alternate = ["AGENT_RESOLUTION_SLA"])
+    @SerialName("agent_resolution_sla") @JsonNames("AGENT_RESOLUTION_SLA")
     AGENT_RESOLUTION_SLA("agent_resolution_sla", "Resolution SLA (agent)", ColumnType.TEXT),
 
-    @SerializedName(value = "created", alternate = ["CREATED"])
+    @SerialName("created") @JsonNames("CREATED")
     CREATED("created", "Created", ColumnType.DATE, "creation"),
 
-    @SerializedName(value = "modified", alternate = ["MODIFIED"])
+    @SerialName("modified") @JsonNames("MODIFIED")
     MODIFIED("modified", "Last modified", ColumnType.DATE, "modified"),
 
-    @SerializedName(value = "first_responded", alternate = ["FIRST_RESPONDED"])
+    @SerialName("first_responded") @JsonNames("FIRST_RESPONDED")
     FIRST_RESPONDED("first_responded", "First responded", ColumnType.DATE, "first_responded_on"),
 
-    @SerializedName(value = "resolved", alternate = ["RESOLVED"])
+    @SerialName("resolved") @JsonNames("RESOLVED")
     RESOLVED("resolved", "Resolved", ColumnType.DATE, "resolution_date"),
 
-    @SerializedName(value = "response_by", alternate = ["RESPONSE_BY"])
+    @SerialName("response_by") @JsonNames("RESPONSE_BY")
     RESPONSE_BY("response_by", "Response due", ColumnType.DATE, "response_by"),
 
-    @SerializedName(value = "resolution_by", alternate = ["RESOLUTION_BY"])
+    @SerialName("resolution_by") @JsonNames("RESOLUTION_BY")
     RESOLUTION_BY("resolution_by", "Resolution due", ColumnType.DATE, "resolution_by"),
 
-    @SerializedName(value = "last_agent_reply", alternate = ["LAST_AGENT_REPLY"])
+    @SerialName("last_agent_reply") @JsonNames("LAST_AGENT_REPLY")
     LAST_AGENT_REPLY("last_agent_reply", "Last agent reply", ColumnType.DATE, "last_agent_response"),
 
-    @SerializedName(value = "first_response_min", alternate = ["FIRST_RESPONSE_MIN"])
+    @SerialName("first_response_min") @JsonNames("FIRST_RESPONSE_MIN")
     FIRST_RESPONSE_MIN("first_response_min", "First response (min)", ColumnType.NUMBER, "first_response_time", 60.0),
 
-    @SerializedName(value = "avg_response_min", alternate = ["AVG_RESPONSE_MIN"])
+    @SerialName("avg_response_min") @JsonNames("AVG_RESPONSE_MIN")
     AVG_RESPONSE_MIN("avg_response_min", "Avg response (min)", ColumnType.NUMBER, "avg_response_time", 60.0),
 
-    @SerializedName(value = "resolution_hours", alternate = ["RESOLUTION_HOURS"])
+    @SerialName("resolution_hours") @JsonNames("RESOLUTION_HOURS")
     RESOLUTION_HOURS("resolution_hours", "Resolution (hrs)", ColumnType.NUMBER, "resolution_time", 3600.0),
 
-    @SerializedName(value = "age_hours", alternate = ["AGE_HOURS"])
+    @SerialName("age_hours") @JsonNames("AGE_HOURS")
     AGE_HOURS("age_hours", "Age (hrs)", ColumnType.NUMBER),
 
-    @SerializedName(value = "overdue", alternate = ["OVERDUE"])
+    @SerialName("overdue") @JsonNames("OVERDUE")
     OVERDUE("overdue", "Overdue", ColumnType.BOOL);
 
     fun textValue(t: Ticket): String = when (this) {
@@ -173,8 +179,8 @@ enum class ReportColumn(
     }
 }
 
-internal fun formatNumber(v: Double): String =
-    if (v == v.toLong().toDouble()) v.toLong().toString() else "%.1f".format(v)
+fun formatNumber(v: Double): String =
+    if (v == v.toLong().toDouble()) v.toLong().toString() else formatOneDecimal(v)
 
 private fun formatDate(i: Instant): String {
     val dt = i.toLocalDateTime(TimeZone.currentSystemDefault())

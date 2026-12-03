@@ -1,7 +1,5 @@
 package io.github.kaulith.helpdeskanalytics.testing
 
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
 import io.github.kaulith.helpdeskanalytics.data.remote.api.FrappeApiService
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.AgentDto
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.FrappeListResponse
@@ -18,6 +16,8 @@ import io.github.kaulith.helpdeskanalytics.data.remote.dto.UpdateTicketRequest
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.UserApiKeyDto
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.UserDto
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /**
  * Serves [tickets], [user] and [agents]; an endpoint a test does not set up fails loudly.

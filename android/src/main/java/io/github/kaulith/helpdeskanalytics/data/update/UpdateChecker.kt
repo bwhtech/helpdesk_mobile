@@ -1,20 +1,24 @@
 package io.github.kaulith.helpdeskanalytics.data.update
 
 import io.github.kaulith.helpdeskanalytics.util.Constants
-import com.google.gson.annotations.SerializedName
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Path
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 data class AppUpdate(val versionName: String, val releaseUrl: String)
 
+@Serializable
 private data class GithubReleaseDto(
-    @SerializedName("tag_name") val tagName: String?,
-    @SerializedName("html_url") val htmlUrl: String?,
-    @SerializedName("draft") val draft: Boolean = false,
-    @SerializedName("prerelease") val prerelease: Boolean = false
+    @SerialName("tag_name") val tagName: String?,
+    @SerialName("html_url") val htmlUrl: String?,
+    @SerialName("draft") val draft: Boolean = false,
+    @SerialName("prerelease") val prerelease: Boolean = false
 )
 
 private interface GithubReleaseService {
@@ -39,7 +43,7 @@ class UpdateChecker(
         Retrofit.Builder()
             .baseUrl(Constants.GITHUB_API_URL)
             .client(httpClient)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(GithubReleaseService::class.java)
     }

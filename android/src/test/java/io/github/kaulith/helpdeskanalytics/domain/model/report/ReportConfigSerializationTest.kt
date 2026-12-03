@@ -1,12 +1,9 @@
 package io.github.kaulith.helpdeskanalytics.domain.model.report
 
-import com.google.gson.Gson
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ReportConfigSerializationTest {
-
-    private val gson = Gson()
 
     @Test
     fun `templates saved before the key rename still open`() {
@@ -19,7 +16,7 @@ class ReportConfigSerializationTest {
              "dateRange":"THIS_MONTH"}
         """.trimIndent()
 
-        val config = gson.fromJson(legacy, ReportConfig::class.java)
+        val config = ReportConfig.fromTemplateJson(legacy)
 
         assertEquals(
             listOf(ReportColumn.ID, ReportColumn.STATUS, ReportColumn.CREATED),
@@ -35,7 +32,7 @@ class ReportConfigSerializationTest {
 
     @Test
     fun `columns now persist by their stable key`() {
-        val json = gson.toJson(ReportConfig(columns = listOf(ReportColumn.STATUS)))
+        val json = ReportConfig(columns = listOf(ReportColumn.STATUS)).toTemplateJson()
 
         assertEquals(true, json.contains(""""columns":["status"]"""))
         assertEquals(false, json.contains("STATUS"))
@@ -45,7 +42,7 @@ class ReportConfigSerializationTest {
     fun `every column key survives a round trip`() {
         ReportColumn.entries.forEach { column ->
             val config = ReportConfig(columns = listOf(column), groupBy = column)
-            val restored = gson.fromJson(gson.toJson(config), ReportConfig::class.java)
+            val restored = ReportConfig.fromTemplateJson(config.toTemplateJson())
             assertEquals(column, restored.columns.single())
             assertEquals(column, restored.groupBy)
         }

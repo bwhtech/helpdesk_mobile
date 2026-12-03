@@ -9,7 +9,9 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import retrofit2.HttpException
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -123,7 +125,7 @@ class OAuthClient(
         val service = Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(httpClient)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(OAuthService::class.java)
 

@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlin.time.Instant
 
-/** A saved report definition. [configJson] is a Gson-serialized ReportConfig. */
+/** A saved report definition. [configJson] is a JSON-serialized ReportConfig. */
 @Entity(tableName = "report_templates")
 data class ReportTemplateEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

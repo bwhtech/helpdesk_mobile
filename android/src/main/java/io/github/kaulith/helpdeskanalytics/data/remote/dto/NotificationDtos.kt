@@ -1,20 +1,25 @@
 package io.github.kaulith.helpdeskanalytics.data.remote.dto
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class RegisterDeviceRequest(
-    @SerializedName("device_token") val deviceToken: String,
-    @SerializedName("agent_email") val agentEmail: String
+    @SerialName("device_token") val deviceToken: String,
+    @SerialName("agent_email") val agentEmail: String
 )
 
+@Serializable
 data class UnregisterDeviceRequest(
-    @SerializedName("device_token") val deviceToken: String
+    @SerialName("device_token") val deviceToken: String
 )
 
+@Serializable
 data class NotificationApiResponse(
     val message: NotificationResult? = null
 )
 
+@Serializable
 data class NotificationResult(
     val success: Boolean = false,
     val agent: String? = null

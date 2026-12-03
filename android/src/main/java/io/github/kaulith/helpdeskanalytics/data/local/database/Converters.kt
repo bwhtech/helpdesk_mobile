@@ -3,16 +3,10 @@ package io.github.kaulith.helpdeskanalytics.data.local.database
 import androidx.room.TypeConverter
 import io.github.kaulith.helpdeskanalytics.domain.model.Priority
 import io.github.kaulith.helpdeskanalytics.domain.model.Status
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
 import kotlin.time.Instant
-import java.lang.reflect.Type
-
-private val STRING_LIST_TYPE: Type = object : TypeToken<List<String>>() {}.type
 
 class Converters {
-
-    private val gson = Gson()
 
     @TypeConverter
     fun fromInstant(value: Instant?): Long? = value?.toEpochMilliseconds()
@@ -21,12 +15,12 @@ class Converters {
     fun toInstant(value: Long?): Instant? = value?.let { Instant.fromEpochMilliseconds(it) }
 
     @TypeConverter
-    fun fromStringList(value: List<String>?): String = gson.toJson(value ?: emptyList<String>())
+    fun fromStringList(value: List<String>?): String = frappeJson.encodeToString(value ?: emptyList<String>())
 
     @TypeConverter
     fun toStringList(value: String?): List<String> {
         if (value.isNullOrBlank() || value == "[]") return emptyList()
-        return gson.fromJson(value, STRING_LIST_TYPE) ?: emptyList()
+        return frappeJson.decodeFromString<List<String>?>(value) ?: emptyList()
     }
 
     @TypeConverter

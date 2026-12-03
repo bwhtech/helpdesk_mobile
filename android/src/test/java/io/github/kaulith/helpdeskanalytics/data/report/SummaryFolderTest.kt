@@ -2,7 +2,8 @@ package io.github.kaulith.helpdeskanalytics.data.report
 
 import io.github.kaulith.helpdeskanalytics.domain.model.report.AggregateSource
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportQuery
-import com.google.gson.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -24,11 +25,11 @@ class SummaryFolderTest {
         ignoredFilters = emptyList()
     )
 
-    private fun row(vararg pairs: Pair<String, Any>) = JsonObject().apply {
+    private fun row(vararg pairs: Pair<String, Any>) = buildJsonObject {
         pairs.forEach { (key, value) ->
             when (value) {
-                is Number -> addProperty(key, value)
-                else -> addProperty(key, value.toString())
+                is Number -> put(key, value)
+                else -> put(key, value.toString())
             }
         }
     }

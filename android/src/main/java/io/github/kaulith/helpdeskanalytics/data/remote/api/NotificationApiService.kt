@@ -1,6 +1,6 @@
 package io.github.kaulith.helpdeskanalytics.data.remote.api
 
-import com.google.gson.JsonElement
+import kotlinx.serialization.json.JsonElement
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.FrappeMethodResponse
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.NotificationApiResponse
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.RegisterDeviceRequest

@@ -33,7 +33,7 @@ object ReportExporter {
         val sb = StringBuilder()
         sb.append(result.headers.joinToString(",") { csvEscape(it) }).append("\r\n")
         result.groups.forEach { group ->
-            if (group.label != null) sb.append(csvEscape(group.label)).append("\r\n")
+            group.label?.let { sb.append(csvEscape(it)).append("\r\n") }
             group.rows.forEach { row ->
                 sb.append(row.joinToString(",") { csvEscape(it) }).append("\r\n")
             }

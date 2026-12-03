@@ -2,12 +2,11 @@ package io.github.kaulith.helpdeskanalytics.data.report
 
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportQuery
 import io.github.kaulith.helpdeskanalytics.domain.model.report.SummaryRow
-import com.google.gson.Gson
-import com.google.gson.JsonObject
-import com.google.gson.reflect.TypeToken
-
-private val gson = Gson()
-private val assigneeListType = object : TypeToken<List<String>>() {}.type
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.jsonPrimitive
 
 private const val UNASSIGNED_LABEL = "Unassigned"
 private const val EMPTY_LABEL = "-"
@@ -51,14 +50,14 @@ object SummaryFolder {
 
     private fun labelsOf(row: JsonObject, query: ReportQuery.Summary): List<String> {
         val field = query.groupField ?: return listOf(TOTAL_LABEL)
-        val raw = row.get(field)?.takeIf { !it.isJsonNull }?.asString
+        val raw = row[field]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content
         if (!query.fanOutAssignees) return listOf(raw?.takeIf { it.isNotBlank() } ?: EMPTY_LABEL)
         val assignees = raw?.let {
-            runCatching { gson.fromJson<List<String>>(it, assigneeListType) }.getOrNull()
+            runCatching { frappeJson.decodeFromString<List<String>?>(it) }.getOrNull()
         }
         return assignees?.takeIf { it.isNotEmpty() } ?: listOf(UNASSIGNED_LABEL)
     }
 
     private fun JsonObject.number(alias: String): Double =
-        get(alias)?.takeIf { !it.isJsonNull }?.asDouble ?: 0.0
+        get(alias)?.takeIf { it !is JsonNull }?.jsonPrimitive?.double ?: 0.0
 }

@@ -17,16 +17,11 @@ import io.github.kaulith.helpdeskanalytics.domain.model.Status
 import io.github.kaulith.helpdeskanalytics.domain.model.Team
 import io.github.kaulith.helpdeskanalytics.domain.model.Ticket
 import io.github.kaulith.helpdeskanalytics.domain.model.User
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
-import java.lang.reflect.Type
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-
-private val gson = Gson()
-private val stringListType: Type = object : TypeToken<List<String>>() {}.type
 
 fun TicketDto.toDomain(siteTimeZone: TimeZone): Ticket {
     val assignees = parseAssignees(assign)
@@ -88,7 +83,7 @@ private fun parseFrappeDateTimeOrNull(dateStr: String, siteTimeZone: TimeZone): 
 private fun parseAssignees(assignJson: String?): List<String> {
     if (assignJson.isNullOrBlank() || assignJson == "[]") return emptyList()
     return try {
-        gson.fromJson<List<String>>(assignJson, stringListType) ?: emptyList()
+        frappeJson.decodeFromString<List<String>?>(assignJson) ?: emptyList()
     } catch (_: Exception) {
         emptyList()
     }

@@ -14,6 +14,7 @@ import io.github.kaulith.helpdeskanalytics.data.remote.api.ApiServiceProvider
 import io.github.kaulith.helpdeskanalytics.data.remote.api.FrappeApiService
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.RunDocMethodRequest
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.UpdateTicketRequest
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
 import io.github.kaulith.helpdeskanalytics.data.remote.toNetworkError
 import io.github.kaulith.helpdeskanalytics.domain.model.AgentPerformance
 import io.github.kaulith.helpdeskanalytics.domain.model.Comment
@@ -26,8 +27,6 @@ import io.github.kaulith.helpdeskanalytics.domain.model.User
 import io.github.kaulith.helpdeskanalytics.domain.repository.TicketRepository
 import io.github.kaulith.helpdeskanalytics.util.Constants
 import io.github.kaulith.helpdeskanalytics.util.Result
-import com.google.gson.Gson
-import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -45,15 +44,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-
-private val gson = Gson()
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 private const val ALL_TIME_KEY = "all"
 
 // Field names are pinned because R8 renames them and this JSON outlives the build.
+@Serializable
 private data class AgentCounts(
-    @SerializedName("names") val names: Map<String, String>,
-    @SerializedName("resolved") val resolved: Map<String, Int>
+    @SerialName("names") val names: Map<String, String>,
+    @SerialName("resolved") val resolved: Map<String, Int>
 )
 
 private data class TimestampedCounts(val counts: AgentCounts, val fetchedAt: Long)
@@ -183,7 +183,7 @@ class FrappeTicketRepository(
     private suspend fun storedAllTimeCounts(): TimestampedCounts? =
         preferencesManager.agentCounts.first()?.let { json ->
             try {
-                gson.fromJson(json, AgentCounts::class.java)
+                frappeJson.decodeFromString<AgentCounts>(json)
                     ?.takeIf { it.names.isNotEmpty() && it.resolved.isNotEmpty() }
                     ?.let { TimestampedCounts(it, preferencesManager.agentCountsSyncedAt.first()) }
             } catch (_: Exception) {
@@ -218,7 +218,7 @@ class FrappeTicketRepository(
         AgentCounts(names, resolved).also {
             agentCountsByPeriod[key] = TimestampedCounts(it, fetchedAt)
             if (key == ALL_TIME_KEY) {
-                preferencesManager.setAgentCounts(gson.toJson(it), fetchedAt)
+                preferencesManager.setAgentCounts(frappeJson.encodeToString(it), fetchedAt)
             }
         }
     }

@@ -1,155 +1,178 @@
 package io.github.kaulith.helpdeskanalytics.data.remote.dto
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class FrappeListResponse<T>(
-    @SerializedName("data") val data: List<T>
+    @SerialName("data") val data: List<T>
 )
 
+@Serializable
 data class FrappeSingleResponse<T>(
-    @SerializedName("data") val data: T
+    @SerialName("data") val data: T
 )
 
+@Serializable
 data class FrappeMethodResponse<T>(
-    @SerializedName("message") val message: T
+    @SerialName("message") val message: T
 )
 
+@Serializable
 data class TicketDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("subject") val subject: String?,
-    @SerializedName("status") val status: String?,
-    @SerializedName("priority") val priority: String?,
-    @SerializedName("agent") val agent: String?,
-    @SerializedName("creation") val creation: String?,
-    @SerializedName("modified") val modified: String?,
-    @SerializedName("first_responded_on") val firstRespondedOn: String?,
-    @SerializedName("resolution_date") val resolutionDate: String?,
-    @SerializedName("last_agent_response") val lastAgentResponse: String?,
-    @SerializedName("raised_by") val raisedBy: String?,
-    @SerializedName("contact") val contact: String?,
-    @SerializedName("customer") val customer: String?,
-    @SerializedName("_assign") val assign: String?,
-    @SerializedName("response_by") val responseBy: String?,
-    @SerializedName("resolution_by") val resolutionBy: String?,
-    @SerializedName("first_response_time") val firstResponseTime: Double?,
-    @SerializedName("avg_response_time") val avgResponseTime: Double?,
-    @SerializedName("resolution_time") val resolutionTime: Double?,
-    @SerializedName("ticket_type") val ticketType: String?,
-    @SerializedName("sla") val sla: String?,
-    @SerializedName("agreement_status") val agreementStatus: String?,
-    @SerializedName("description") val description: String?,
-    @SerializedName("last_customer_response") val lastCustomerResponse: String? = null
+    @SerialName("name") val name: String,
+    @SerialName("subject") val subject: String?,
+    @SerialName("status") val status: String?,
+    @SerialName("priority") val priority: String?,
+    @SerialName("agent") val agent: String?,
+    @SerialName("creation") val creation: String?,
+    @SerialName("modified") val modified: String?,
+    @SerialName("first_responded_on") val firstRespondedOn: String?,
+    @SerialName("resolution_date") val resolutionDate: String?,
+    @SerialName("last_agent_response") val lastAgentResponse: String?,
+    @SerialName("raised_by") val raisedBy: String?,
+    @SerialName("contact") val contact: String?,
+    @SerialName("customer") val customer: String?,
+    @SerialName("_assign") val assign: String?,
+    @SerialName("response_by") val responseBy: String?,
+    @SerialName("resolution_by") val resolutionBy: String?,
+    @SerialName("first_response_time") val firstResponseTime: Double?,
+    @SerialName("avg_response_time") val avgResponseTime: Double?,
+    @SerialName("resolution_time") val resolutionTime: Double?,
+    @SerialName("ticket_type") val ticketType: String?,
+    @SerialName("sla") val sla: String?,
+    @SerialName("agreement_status") val agreementStatus: String?,
+    @SerialName("description") val description: String?,
+    @SerialName("last_customer_response") val lastCustomerResponse: String? = null
 )
 
+@Serializable
 data class UserDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("full_name") val fullName: String?,
-    @SerializedName("email") val email: String?,
-    @SerializedName("roles") val roles: List<RoleDto>?
+    @SerialName("name") val name: String,
+    @SerialName("full_name") val fullName: String?,
+    @SerialName("email") val email: String?,
+    @SerialName("roles") val roles: List<RoleDto>?
 )
 
+@Serializable
 data class RoleDto(
-    @SerializedName("role") val role: String?
+    @SerialName("role") val role: String?
 )
 
 // A File attached to a comment or communication.
+@Serializable
 data class AttachmentDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("file_url") val fileUrl: String?,
-    @SerializedName("file_name") val fileName: String?
+    @SerialName("name") val name: String,
+    @SerialName("file_url") val fileUrl: String?,
+    @SerialName("file_name") val fileName: String?
 )
 
 // Maps the HD Ticket Comment doctype (internal agent notes).
+@Serializable
 data class CommentDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("content") val content: String?,
-    @SerializedName("commented_by") val commentedBy: String?,
-    @SerializedName("creation") val creation: String?,
-    @SerializedName("attachments") val attachments: List<AttachmentDto>? = null
+    @SerialName("name") val name: String,
+    @SerialName("content") val content: String?,
+    @SerialName("commented_by") val commentedBy: String?,
+    @SerialName("creation") val creation: String?,
+    @SerialName("attachments") val attachments: List<AttachmentDto>? = null
 )
 
 // Maps the Communication doctype (the customer email thread on a ticket).
+@Serializable
 data class CommunicationDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("content") val content: String?,
-    @SerializedName("sender") val sender: String?,
-    @SerializedName("recipients") val recipients: String?,
-    @SerializedName("cc") val cc: String?,
-    @SerializedName("sent_or_received") val sentOrReceived: String?,
-    @SerializedName("creation") val creation: String?,
-    @SerializedName("subject") val subject: String?,
-    @SerializedName("attachments") val attachments: List<AttachmentDto>? = null
+    @SerialName("name") val name: String,
+    @SerialName("content") val content: String?,
+    @SerialName("sender") val sender: String?,
+    @SerialName("recipients") val recipients: String?,
+    @SerialName("cc") val cc: String?,
+    @SerialName("sent_or_received") val sentOrReceived: String?,
+    @SerialName("creation") val creation: String?,
+    @SerialName("subject") val subject: String?,
+    @SerialName("attachments") val attachments: List<AttachmentDto>? = null
 )
 
 // Payload of helpdesk's get_ticket_activities: the ticket conversation.
+@Serializable
 data class TimeZoneDto(
-    @SerializedName("time_zone") val timeZone: String?
+    @SerialName("time_zone") val timeZone: String?
 )
 
+@Serializable
 data class TicketActivitiesDto(
-    @SerializedName("comments") val comments: List<CommentDto>? = null,
-    @SerializedName("communications") val communications: List<CommunicationDto>? = null
+    @SerialName("comments") val comments: List<CommentDto>? = null,
+    @SerialName("communications") val communications: List<CommunicationDto>? = null
 )
 
 // Payload of frappe's get_activity_timeline, read for its comment rows only.
+@Serializable
 data class TimelineDto(
-    @SerializedName("activities") val activities: List<TimelineActivityDto>? = null
+    @SerialName("activities") val activities: List<TimelineActivityDto>? = null
 )
 
+@Serializable
 data class TimelineActivityDto(
-    @SerializedName("type") val type: String?,
-    @SerializedName("timestamp") val timestamp: String?,
-    @SerializedName("author") val author: TimelineAuthorDto?,
-    @SerializedName("data") val data: TimelineCommentDto?
+    @SerialName("type") val type: String?,
+    @SerialName("timestamp") val timestamp: String?,
+    @SerialName("author") val author: TimelineAuthorDto?,
+    @SerialName("data") val data: TimelineCommentDto?
 )
 
+@Serializable
 data class TimelineAuthorDto(
-    @SerializedName("email") val email: String?
+    @SerialName("email") val email: String?
 )
 
+@Serializable
 data class TimelineCommentDto(
-    @SerializedName("name") val name: String?,
-    @SerializedName("content") val content: String?,
-    @SerializedName("attachments") val attachments: List<AttachmentDto>? = null
+    @SerialName("name") val name: String?,
+    @SerialName("content") val content: String?,
+    @SerialName("attachments") val attachments: List<AttachmentDto>? = null
 )
 
 // frappe.core.doctype.user.user.generate_keys response.
+@Serializable
 data class GenerateKeysResponse(
-    @SerializedName("api_secret") val apiSecret: String?
+    @SerialName("api_secret") val apiSecret: String?
 )
 
 // Minimal User payload for reading back an agent's api_key.
+@Serializable
 data class UserApiKeyDto(
-    @SerializedName("api_key") val apiKey: String?
+    @SerialName("api_key") val apiKey: String?
 )
 
 // Body for frappe's run_doc_method, which runs a whitelisted controller method on a document.
+@Serializable
 data class RunDocMethodRequest(
-    @SerializedName("dt") val dt: String = "HD Ticket",
-    @SerializedName("dn") val dn: String,
-    @SerializedName("method") val method: String,
-    @SerializedName("args") val args: Map<String, String>
+    @SerialName("dt") val dt: String = "HD Ticket",
+    @SerialName("dn") val dn: String,
+    @SerialName("method") val method: String,
+    @SerialName("args") val args: Map<String, String>
 )
 
+@Serializable
 data class UpdateTicketRequest(
-    @SerializedName("status") val status: String? = null,
-    @SerializedName("priority") val priority: String? = null
+    @SerialName("status") val status: String? = null,
+    @SerialName("priority") val priority: String? = null
 )
 
+@Serializable
 data class TeamDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("team_name") val teamName: String?,
-    @SerializedName("users") val users: List<TeamMemberDto>?
+    @SerialName("name") val name: String,
+    @SerialName("team_name") val teamName: String?,
+    @SerialName("users") val users: List<TeamMemberDto>?
 )
 
+@Serializable
 data class TeamMemberDto(
-    @SerializedName("user") val user: String?
+    @SerialName("user") val user: String?
 )
 
+@Serializable
 data class AgentDto(
-    @SerializedName("name") val name: String,
-    @SerializedName("agent_name") val agentName: String?,
-    @SerializedName("user") val user: String?,
-    @SerializedName("is_active") val isActive: Int?,
-    @SerializedName("user_image") val userImage: String?
+    @SerialName("name") val name: String,
+    @SerialName("agent_name") val agentName: String?,
+    @SerialName("user") val user: String?,
+    @SerialName("is_active") val isActive: Int?,
+    @SerialName("user_image") val userImage: String?
 )

@@ -6,7 +6,9 @@ import io.github.kaulith.helpdeskanalytics.util.Constants
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 /**
  * Talks to the helpdesk_push app on the Helpdesk site the app is signed in to,
@@ -61,7 +63,7 @@ class NotificationApiClient(
         return Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(NotificationApiService::class.java)
     }

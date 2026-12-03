@@ -4,7 +4,8 @@ import io.github.kaulith.helpdeskanalytics.domain.model.report.ChartType
 import io.github.kaulith.helpdeskanalytics.domain.model.report.DateRangePreset
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportConfig
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportMode
-import com.google.gson.Gson
+import io.github.kaulith.helpdeskanalytics.domain.model.report.fromTemplateJson
+import io.github.kaulith.helpdeskanalytics.domain.model.report.toTemplateJson
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -12,8 +13,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReportConfigGsonTest {
-
-    private val gson = Gson()
 
     @Test
     fun `a custom range round-trips as ISO text`() {
@@ -23,8 +22,8 @@ class ReportConfigGsonTest {
             customEnd = LocalDate(2026, 1, 31)
         )
 
-        val json = gson.toJson(config)
-        val restored = gson.fromJson(json, ReportConfig::class.java)
+        val json = config.toTemplateJson()
+        val restored = ReportConfig.fromTemplateJson(json)
 
         assertTrue(json.contains(""""customStart":"2026-01-01""""))
         assertEquals(LocalDate(2026, 1, 1), restored.customStart)
@@ -36,7 +35,7 @@ class ReportConfigGsonTest {
     fun `a template saved before summaries existed opens with detail defaults`() {
         val legacy = """{"columns":["status"],"dateRange":"LAST_30","sortDirection":"DESC"}"""
 
-        val restored = gson.fromJson(legacy, ReportConfig::class.java).withDefaults()
+        val restored = ReportConfig.fromTemplateJson(legacy)
 
         assertEquals(ReportMode.DETAIL, restored.mode)
         assertEquals(ReportConfig.DEFAULT_AGGREGATES, restored.aggregates)
@@ -47,7 +46,7 @@ class ReportConfigGsonTest {
 
     @Test
     fun `an empty stored config falls back rather than carrying nulls`() {
-        val restored = gson.fromJson("{}", ReportConfig::class.java).withDefaults()
+        val restored = ReportConfig.fromTemplateJson("{}")
 
         assertEquals(ReportConfig.DEFAULT_COLUMNS, restored.columns)
         assertEquals(emptyList<Any>(), restored.filters)

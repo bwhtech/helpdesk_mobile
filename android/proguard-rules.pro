@@ -1,8 +1,5 @@
-# Keep DTOs intact for Gson reflection. All remote DTOs and domain models that
-# cross the wire or get persisted by Room need to keep field names.
--keepclassmembers,allowobfuscation class * {
-    @com.google.gson.annotations.SerializedName <fields>;
-}
+# All remote DTOs and domain models that cross the wire or get persisted by Room
+# need to keep field names.
 -keep,allowobfuscation,allowshrinking class io.github.kaulith.helpdeskanalytics.data.remote.dto.** { *; }
 -keep,allowobfuscation,allowshrinking class io.github.kaulith.helpdeskanalytics.data.local.database.entities.** { *; }
 -keep,allowobfuscation,allowshrinking class io.github.kaulith.helpdeskanalytics.domain.model.** { *; }
@@ -30,9 +27,6 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 
-# Gson
--keep class com.google.gson.reflect.TypeToken { *; }
--keep class * extends com.google.gson.reflect.TypeToken
 -keepclassmembers enum * { *; }
 
 # Room

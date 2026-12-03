@@ -1,11 +1,12 @@
 package io.github.kaulith.helpdeskanalytics.notifications
 
-import com.google.gson.Gson
-import com.google.gson.annotations.SerializedName
 import io.github.kaulith.helpdeskanalytics.data.local.preferences.PreferencesManager
 import io.github.kaulith.helpdeskanalytics.data.remote.api.ApiServiceProvider
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
 import io.github.kaulith.helpdeskanalytics.domain.model.TicketFocus
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * Stands in for push on a Helpdesk site that runs without helpdesk_push: compares
@@ -28,7 +29,7 @@ class TicketPoller(
         val subjects = tickets.associate { it.name to it.subject.orEmpty() }
 
         val previous = preferencesManager.ticketPollState.first()
-            ?.let { gson.fromJson(it, State::class.java) }
+            ?.let { frappeJson.decodeFromString<State>(it) }
             ?.takeIf { it.agent == agent }
         if (previous != null) {
             for (ticket in replies.keys - previous.replies.keys) {
@@ -59,17 +60,17 @@ class TicketPoller(
             }
         }
 
-        preferencesManager.setTicketPollState(gson.toJson(State(agent, replies)))
+        preferencesManager.setTicketPollState(frappeJson.encodeToString(State(agent, replies)))
     }
 
     /** Each assigned ticket with the time of its last customer reply, blank when there is none. */
+    @Serializable
     private data class State(
-        @SerializedName("agent") val agent: String,
-        @SerializedName("replies") val replies: Map<String, String>
+        @SerialName("agent") val agent: String,
+        @SerialName("replies") val replies: Map<String, String>
     )
 
     private companion object {
         const val FIELDS = """["name","subject","last_customer_response"]"""
-        val gson = Gson()
     }
 }

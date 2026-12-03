@@ -7,7 +7,9 @@ import io.github.kaulith.helpdeskanalytics.util.Constants
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.datetime.TimeZone
 
 class FrappeApiServiceProvider(
@@ -44,7 +46,7 @@ class FrappeApiServiceProvider(
         val retrofit = Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
             .build()
 
         cachedBaseUrl = baseUrl

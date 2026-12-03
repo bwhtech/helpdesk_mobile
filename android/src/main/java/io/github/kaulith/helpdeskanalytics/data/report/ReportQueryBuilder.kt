@@ -11,12 +11,16 @@ import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportFilter
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportMode
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportQuery
 import io.github.kaulith.helpdeskanalytics.domain.model.report.SortDirection
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 private const val ROW_COUNT_ALIAS = "row_count"
 private const val ASSIGN_FIELD = "_assign"
@@ -59,8 +63,8 @@ object ReportQueryBuilder {
         bounds: ClosedRange<LocalDate>?
     ): ReportQuery.Summary {
         val groupField = config.groupBy?.frappeField
-        val fields = JsonArray()
-        groupField?.let { fields.add(it) }
+        val fields = mutableListOf<JsonElement>()
+        groupField?.let { fields.add(JsonPrimitive(it)) }
         fields.add(functionField("COUNT", "*", ROW_COUNT_ALIAS))
 
         val sources = config.aggregates.mapIndexed { index, aggregate ->
@@ -86,7 +90,7 @@ object ReportQueryBuilder {
         // A grouped query has to name a grouped column, or Frappe's default
         // `creation desc` lands in ORDER BY while absent from GROUP BY.
         return ReportQuery.Summary(
-            fields = fields.toString(),
+            fields = JsonArray(fields).toString(),
             filters = filtersJson(config.filters, bounds),
             groupBy = groupField,
             orderBy = groupField?.let { "$it asc" },
@@ -98,22 +102,22 @@ object ReportQueryBuilder {
     }
 
     private fun functionField(function: String, argument: String, alias: String) =
-        JsonObject().apply {
-            addProperty(function, argument)
-            addProperty("as", alias)
+        buildJsonObject {
+            put(function, argument)
+            put("as", alias)
         }
 
     private fun filtersJson(
         filters: List<ReportFilter>,
         bounds: ClosedRange<LocalDate>?
     ): String? {
-        val conditions = JsonArray()
+        val conditions = mutableListOf<JsonArray>()
         bounds?.let {
             conditions.add(condition("creation", ">=", "${it.start} 00:00:00"))
             conditions.add(condition("creation", "<=", "${it.endInclusive} 23:59:59"))
         }
         filters.forEach { filter -> serverConditions(filter).forEach(conditions::add) }
-        return if (conditions.isEmpty()) null else conditions.toString()
+        return if (conditions.isEmpty()) null else JsonArray(conditions).toString()
     }
 
     private fun serverConditions(filter: ReportFilter): List<JsonArray> {
@@ -168,15 +172,15 @@ object ReportQueryBuilder {
         FilterOperator.CONTAINS -> null
     }
 
-    private fun condition(field: String, operator: String, value: String) = JsonArray().apply {
-        add(field)
-        add(operator)
-        add(value)
+    private fun condition(field: String, operator: String, value: String) = buildJsonArray {
+        add(JsonPrimitive(field))
+        add(JsonPrimitive(operator))
+        add(JsonPrimitive(value))
     }
 
-    private fun condition(field: String, operator: String, value: Double) = JsonArray().apply {
-        add(field)
-        add(operator)
-        add(value)
+    private fun condition(field: String, operator: String, value: Double) = buildJsonArray {
+        add(JsonPrimitive(field))
+        add(JsonPrimitive(operator))
+        add(JsonPrimitive(value))
     }
 }

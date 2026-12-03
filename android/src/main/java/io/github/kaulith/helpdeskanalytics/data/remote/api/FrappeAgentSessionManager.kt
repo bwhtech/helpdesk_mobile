@@ -6,7 +6,9 @@ import io.github.kaulith.helpdeskanalytics.util.Result
 import kotlinx.coroutines.flow.first
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 class FrappeAgentSessionManager(
     private val credentialsManager: CredentialsManager,
@@ -73,7 +75,7 @@ class FrappeAgentSessionManager(
         return Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(httpClient)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(frappeJson.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(FrappeApiService::class.java)
     }
