@@ -23,6 +23,9 @@ final class AppDependencies {
     let ticketRepository: any TicketRepository = StubTicketRepository()
     let agentRepository: any AgentRepository = StubAgentRepository()
     let teamRepository: any TeamRepository = StubTeamRepository()
+    let reportRepository: any ReportRepository = StubReportRepository()
+    let reportDataRepository: any ReportDataRepository = StubReportDataRepository()
+    let reportPipeline: any ReportPipeline = StubReportPipeline()
     // The credentials store arrives with shared S4; until then the site in use is canned.
     let activeSiteUrl: String? = "https://helpdesk.example.com"
 }

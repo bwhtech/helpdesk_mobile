@@ -103,11 +103,17 @@ struct MainScreen: View {
                 agentRepository: dependencies.agentRepository
             )
         case .reports:
-            ReportsListScreen { templateId in
+            ReportsListScreen(reportRepository: dependencies.reportRepository) { templateId in
                 settingsPath.append(.reportBuilder(templateId: templateId))
             }
         case let .reportBuilder(templateId):
-            ReportBuilderScreen(templateId: templateId)
+            ReportBuilderScreen(
+                templateId: templateId,
+                reportDataRepository: dependencies.reportDataRepository,
+                reportRepository: dependencies.reportRepository,
+                agentRepository: dependencies.agentRepository,
+                pipeline: dependencies.reportPipeline
+            )
         }
     }
 

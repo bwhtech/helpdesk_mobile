@@ -73,6 +73,30 @@ enum StubData {
         )
     }
 
+    static let summaryLabels = ["Open", "Replied", "Paused", "Resolved"]
+
+    static let reportTemplates = [
+        ReportTemplate(
+            id: 2,
+            name: "Weekly backlog by agent",
+            config: ReportConfig(
+                columns: ReportConfig.companion.DEFAULT_COLUMNS,
+                filters: [ReportFilter(column: .status, operator: .equals, value: "Open")],
+                groupBy: .agent,
+                sortBy: .created,
+                sortDirection: .desc,
+                dateRange: .last7,
+                mode: .summary,
+                aggregates: ReportConfig.companion.DEFAULT_AGGREGATES,
+                chartType: .bar,
+                customStart: nil,
+                customEnd: nil
+            ),
+            updatedAt: instant(hoursAgo: 26)
+        ),
+        ReportTemplate(id: 1, name: "Billing escalations", config: nil, updatedAt: instant(hoursAgo: 24 * 9)),
+    ]
+
     static func instant(hoursAgo hours: Double) -> KotlinInstant {
         KotlinInstant.companion.fromEpochMilliseconds(
             epochMilliseconds: Int64((Date.now.timeIntervalSince1970 - hours * 3600) * 1000)
