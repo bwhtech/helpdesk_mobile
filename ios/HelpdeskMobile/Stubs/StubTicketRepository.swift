@@ -12,7 +12,7 @@ final class StubTicketRepository: NSObject, TicketRepository, @unchecked Sendabl
     }
 
     func getAgentPerformances(period: any LeaderboardPeriod, force: Bool) -> SkieSwiftFlow<Shared.Result<NSArray>> {
-        stubFlow(ResultSuccess(data: [] as NSArray))
+        stubFlow(stubLoading(), ResultSuccess(data: StubData.agentPerformances as NSArray))
     }
 
     func canWrite() -> Bool { true }
@@ -67,5 +67,12 @@ final class StubAgentRepository: NSObject, AgentRepository, @unchecked Sendable 
 
     func __setActiveAgent(agent: Agent?, provisionWriteKey: Bool) async throws -> Shared.Result<KotlinUnit> {
         ResultSuccess(data: KotlinUnit())
+    }
+}
+
+// Canned teams until the shared module ships repository implementations (S5).
+final class StubTeamRepository: NSObject, TeamRepository, @unchecked Sendable {
+    func getTeams() -> SkieSwiftFlow<Shared.Result<NSArray>> {
+        stubFlow(ResultSuccess(data: StubData.teams as NSArray))
     }
 }

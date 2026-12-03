@@ -10,6 +10,19 @@ enum StubData {
         Agent(email: "mei.tanaka@example.com", name: "Mei Tanaka", avatarUrl: nil),
     ]
 
+    static let teams = [
+        Team(name: "Billing", members: ["priya.nair@example.com", "mei.tanaka@example.com"]),
+        Team(name: "Product Support", members: ["daniel.okafor@example.com", "arjun.mehta@example.com", "sofia.reyes@example.com"]),
+    ]
+
+    static let agentPerformances = [
+        AgentPerformance(agentEmail: "mei.tanaka@example.com", agentName: "Mei Tanaka", rank: 1, ticketsResolved: 48, averageResponseTime: 22, averageResolutionTime: 5.5, isCurrentUser: false),
+        AgentPerformance(agentEmail: "priya.nair@example.com", agentName: "Priya Nair", rank: 2, ticketsResolved: 41, averageResponseTime: 35, averageResolutionTime: 7.2, isCurrentUser: true),
+        AgentPerformance(agentEmail: "daniel.okafor@example.com", agentName: "Daniel Okafor", rank: 3, ticketsResolved: 37, averageResponseTime: 48, averageResolutionTime: 11, isCurrentUser: false),
+        AgentPerformance(agentEmail: "arjun.mehta@example.com", agentName: "Arjun Mehta", rank: 4, ticketsResolved: 29, averageResponseTime: 95, averageResolutionTime: 20, isCurrentUser: false),
+        AgentPerformance(agentEmail: "sofia.reyes@example.com", agentName: "Sofia Reyes", rank: 5, ticketsResolved: 18, averageResponseTime: 130, averageResolutionTime: 30, isCurrentUser: false),
+    ]
+
     static let tickets: [Ticket] = [
         ticket("1042", "Invoice PDF shows the wrong tax rate", .open, .urgent, createdHoursAgo: 3, responseDueHours: -1),
         ticket(

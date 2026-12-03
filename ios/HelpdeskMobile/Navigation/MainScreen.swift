@@ -43,7 +43,13 @@ struct MainScreen: View {
                 }
             }
             Tab(BottomNavScreen.leaderboard.label, systemImage: BottomNavScreen.leaderboard.systemImage, value: .leaderboard) {
-                NavigationStack { LeaderboardScreen() }
+                NavigationStack {
+                    LeaderboardScreen(
+                        ticketRepository: dependencies.ticketRepository,
+                        agentRepository: dependencies.agentRepository,
+                        teamRepository: dependencies.teamRepository
+                    )
+                }
             }
             Tab(BottomNavScreen.settings.label, systemImage: BottomNavScreen.settings.systemImage, value: .settings) {
                 NavigationStack(path: $settingsPath) {
