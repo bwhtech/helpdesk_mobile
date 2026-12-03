@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import Shared
 
 struct TicketDetailScreen: View {
     let ticketId: String

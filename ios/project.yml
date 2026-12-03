@@ -15,11 +15,15 @@ targets:
     platform: iOS
     sources:
       - HelpdeskMobile
+    dependencies:
+      - framework: ../build/ios-shared/Shared.xcframework
+        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.kaulith.helpdeskanalytics
         PRODUCT_NAME: Helpdesk
         TARGETED_DEVICE_FAMILY: "1"
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: Helpdesk

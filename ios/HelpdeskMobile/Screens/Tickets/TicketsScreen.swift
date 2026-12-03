@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import Shared
 
 struct TicketsScreen: View {
     let preset: TicketPreset?

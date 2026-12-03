@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import Shared
 
 struct DashboardScreen: View {
     let onOpenPreset: (TicketPreset) -> Void

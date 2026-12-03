@@ -1,4 +1,5 @@
 import AuthenticationServices
+@preconcurrency import Shared
 import SwiftUI
 
 private let apiCredentialsGuideUrl = URL(

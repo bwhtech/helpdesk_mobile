@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import Shared
 
 struct SettingsScreen: View {
     let onLogout: () -> Void
@@ -38,7 +39,7 @@ struct SettingsScreen: View {
             Section {
                 Button("Sign out", role: .destructive) {
                     Task {
-                        await dependencies.authRepository.logout()
+                        try? await dependencies.authRepository.logout()
                         onLogout()
                     }
                 }

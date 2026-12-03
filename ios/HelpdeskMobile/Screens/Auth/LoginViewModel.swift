@@ -1,4 +1,5 @@
 import Foundation
+@preconcurrency import Shared
 import Observation
 
 @Observable
@@ -43,7 +44,7 @@ final class LoginViewModel {
         let typedClientId = clientId.trimmingCharacters(in: .whitespaces)
         var resolvedClientId = typedClientId
         if resolvedClientId.isEmpty {
-            resolvedClientId = await authRepository.discoverOAuthClientId(siteUrl: site) ?? ""
+            resolvedClientId = (try? await authRepository.discoverOAuthClientId(siteUrl: site)) ?? ""
         }
         isLoading = false
 
@@ -60,7 +61,7 @@ final class LoginViewModel {
         guard validateApiKeyFields() else { return }
         isLoading = true
         generalError = nil
-        let result = await authRepository.validateCredentials(
+        let result = try? await authRepository.validateCredentials(
             siteUrl: siteUrl.trimmingCharacters(in: .whitespaces),
             apiKey: apiKey.trimmingCharacters(in: .whitespaces),
             apiSecret: apiSecret.trimmingCharacters(in: .whitespaces)
@@ -85,7 +86,7 @@ final class LoginViewModel {
         isLoading = true
         generalError = nil
         apply(
-            await authRepository.completeOAuthLogin(code: code, state: state),
+            try? await authRepository.completeOAuthLogin(code: code, state: state),
             unauthorizedMessage: "The site rejected the sign-in"
         )
     }
@@ -95,13 +96,16 @@ final class LoginViewModel {
         generalError = cancelled ? "Sign-in was cancelled" : "Sign-in could not be opened"
     }
 
-    private func apply(_ result: Result<User, NetworkError>, unauthorizedMessage: String) {
+    private func apply(_ result: Shared.Result<User>?, unauthorizedMessage: String) {
         isLoading = false
-        switch result {
+        guard let result else { return }
+        switch onEnum(of: result) {
         case .success:
             isLoginSuccess = true
-        case let .failure(error):
-            generalError = switch error {
+        case .loading:
+            break
+        case let .error(failure):
+            generalError = switch NetworkError(failure.exception) {
             case .unauthorized: unauthorizedMessage
             case .timeout: "Connection timed out. Check your site URL."
             case .noInternet: "No internet connection"

@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import Shared
 
 @main
 struct HelpdeskApp: App {

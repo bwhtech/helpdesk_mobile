@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import Shared
 
 struct AppNavGraph: View {
     @Environment(AppDependencies.self) private var dependencies

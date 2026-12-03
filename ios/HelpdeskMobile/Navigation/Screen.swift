@@ -1,4 +1,5 @@
 import Foundation
+@preconcurrency import Shared
 
 enum BottomNavScreen: String, CaseIterable, Identifiable, Hashable {
     case dashboard, tickets, analytics, leaderboard, settings
@@ -49,7 +50,7 @@ enum DeepLink: Equatable {
             let ticketId = url.lastPathComponent
             guard !ticketId.isEmpty, ticketId != "/" else { return nil }
             let focus = components.queryItems?.first { $0.name == "focus" }?.value
-            self = .ticket(ticketId: ticketId, focus: TicketFocus.fromSlug(focus))
+            self = .ticket(ticketId: ticketId, focus: TicketFocus.companion.fromSlug(slug: focus))
         default: return nil
         }
     }

@@ -1,4 +1,5 @@
 import SwiftUI
+@preconcurrency import Shared
 
 struct MainScreen: View {
     @Binding var pendingDeepLink: DeepLink?
