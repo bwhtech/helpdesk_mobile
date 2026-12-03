@@ -1,4 +1,5 @@
 import Foundation
+@preconcurrency import Shared
 
 // Display formatting from the Android app's `util/Extensions.kt`.
 extension Float {
@@ -16,5 +17,27 @@ extension Float {
 
     func formatTrendPercentage() -> String {
         (self > 0 ? "+" : "") + String(format: "%.0f%%", self)
+    }
+}
+
+extension KotlinInstant {
+    var date: Date {
+        Date(timeIntervalSince1970: TimeInterval(toEpochMilliseconds()) / 1000)
+    }
+
+    static func from(_ date: Date) -> KotlinInstant {
+        KotlinInstant.companion.fromEpochMilliseconds(epochMilliseconds: Int64(date.timeIntervalSince1970 * 1000))
+    }
+
+    func toRelativeTime(now: Date = .now) -> String {
+        let seconds = Int(abs(now.timeIntervalSince(date)))
+        return switch seconds {
+        case ..<60: "Just now"
+        case ..<3600: "\(seconds / 60)m ago"
+        case ..<86400: "\(seconds / 3600)h ago"
+        case ..<604800: "\(seconds / 86400)d ago"
+        case ..<2592000: "\(seconds / 604800)w ago"
+        default: "\(seconds / 2592000)mo ago"
+        }
     }
 }

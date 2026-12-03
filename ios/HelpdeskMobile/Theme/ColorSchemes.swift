@@ -103,7 +103,7 @@ struct AppColors: Sendable {
     let tertiary: Color, tertiaryContainer: Color, onTertiaryContainer: Color
     let error: Color, errorContainer: Color, onErrorContainer: Color
     let surface: Color, onSurface: Color, onSurfaceVariant: Color
-    let surfaceContainerLow: Color, surfaceContainer: Color, surfaceContainerHigh: Color
+    let surfaceContainerLow: Color, surfaceContainer: Color, surfaceContainerHigh: Color, surfaceContainerHighest: Color
     let outline: Color, outlineVariant: Color
 
     var accentOutline: Color { primary.opacity(0.4) }
@@ -127,6 +127,7 @@ struct AppColors: Sendable {
             surfaceContainerLow: white.mix(with: f.l600, by: 0.025),
             surfaceContainer: white.mix(with: f.l600, by: 0.05),
             surfaceContainerHigh: white.mix(with: f.l600, by: 0.08),
+            surfaceContainerHighest: white.mix(with: f.l600, by: 0.12),
             outline: FrappePalette.Light.Gray.s400, outlineVariant: FrappePalette.Light.Gray.s200
         )
     }
@@ -144,6 +145,7 @@ struct AppColors: Sendable {
             surfaceContainerLow: FrappePalette.Dark.Gray.s800,
             surfaceContainer: FrappePalette.Dark.Gray.s800,
             surfaceContainerHigh: FrappePalette.Dark.Gray.s700,
+            surfaceContainerHighest: FrappePalette.Dark.Gray.s700,
             outline: FrappePalette.Dark.Gray.s500, outlineVariant: FrappePalette.Dark.Gray.s700
         )
     }

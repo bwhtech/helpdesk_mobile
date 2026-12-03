@@ -29,6 +29,7 @@ struct DashboardScreen: View {
                 } actions: {
                     Button("Retry") { Task { await viewModel.refresh(force: true) } }
                         .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
                 }
             } else {
                 DashboardSkeleton()
@@ -168,17 +169,18 @@ private struct QuickStatsRow: View {
 private struct QuickStatCard: View {
     let stat: QuickStat
     let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Image(systemName: stat.systemImage)
-                    .font(.system(size: 18))
+                    .font(.title3)
                     .padding(.bottom, Spacing.xs)
                 Text(stat.value, format: .number)
                     .font(.title.bold())
                     .contentTransition(.numericText(value: Double(stat.value)))
-                    .animation(.default, value: stat.value)
+                    .animation(reduceMotion ? nil : .default, value: stat.value)
                 Text(stat.label)
                     .font(.caption.weight(.medium))
                     .opacity(0.8)
@@ -272,7 +274,8 @@ private struct TrendChip: View {
             }
         HStack(spacing: 2) {
             Image(systemName: systemImage)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.caption2.weight(.semibold))
+                .imageScale(.small)
             Text(percentage.formatTrendPercentage())
                 .font(.caption2.weight(.semibold))
         }

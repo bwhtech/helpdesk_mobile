@@ -9,7 +9,7 @@ struct MainScreen: View {
 
     @Environment(AppDependencies.self) private var dependencies
     @State private var selectedTab: BottomNavScreen = .dashboard
-    @State private var ticketsPreset: TicketPreset?
+    @State private var ticketsPresetRequest: PresetRequest?
     @State private var ticketsPath: [Screen] = []
     @State private var settingsPath: [Screen] = []
 
@@ -26,9 +26,11 @@ struct MainScreen: View {
             }
             Tab(BottomNavScreen.tickets.label, systemImage: BottomNavScreen.tickets.systemImage, value: .tickets) {
                 NavigationStack(path: $ticketsPath) {
-                    TicketsScreen(preset: ticketsPreset) { ticketId in
-                        ticketsPath.append(.ticketDetail(ticketId: ticketId, focus: nil))
-                    }
+                    TicketsScreen(
+                        ticketRepository: dependencies.ticketRepository,
+                        agentRepository: dependencies.agentRepository,
+                        presetRequest: ticketsPresetRequest
+                    )
                     .navigationDestination(for: Screen.self, destination: destination)
                 }
             }
@@ -72,7 +74,7 @@ struct MainScreen: View {
     }
 
     private func openPreset(_ preset: TicketPreset) {
-        ticketsPreset = preset
+        ticketsPresetRequest = PresetRequest(preset: preset)
         ticketsPath = []
         selectedTab = .tickets
     }
