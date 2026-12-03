@@ -17,8 +17,13 @@ struct LoginScreen: View {
 
     private enum Field { case siteUrl, apiKey, apiSecret, clientId }
 
-    init(authRepository: any AuthRepository, onLoginSuccess: @escaping () -> Void, onCancel: (() -> Void)? = nil) {
-        _viewModel = State(initialValue: LoginViewModel(authRepository: authRepository))
+    init(
+        authRepository: any AuthRepository,
+        agentRepository: any AgentRepository,
+        onLoginSuccess: @escaping () -> Void,
+        onCancel: (() -> Void)? = nil
+    ) {
+        _viewModel = State(initialValue: LoginViewModel(authRepository: authRepository, agentRepository: agentRepository))
         self.onLoginSuccess = onLoginSuccess
         self.onCancel = onCancel
     }

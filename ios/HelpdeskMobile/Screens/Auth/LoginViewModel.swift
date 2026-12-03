@@ -20,9 +20,11 @@ final class LoginViewModel {
     private(set) var isLoginSuccess = false
 
     private let authRepository: any AuthRepository
+    private let agentRepository: any AgentRepository
 
-    init(authRepository: any AuthRepository) {
+    init(authRepository: any AuthRepository, agentRepository: any AgentRepository) {
         self.authRepository = authRepository
+        self.agentRepository = agentRepository
     }
 
     func toggleApiKeyEntry() {
@@ -66,7 +68,7 @@ final class LoginViewModel {
             apiKey: apiKey.trimmingCharacters(in: .whitespaces),
             apiSecret: apiSecret.trimmingCharacters(in: .whitespaces)
         )
-        apply(result, unauthorizedMessage: "Invalid API key or secret")
+        await apply(result, unauthorizedMessage: "Invalid API key or secret")
     }
 
     func completeOAuth(redirect: URL) async {
@@ -85,7 +87,7 @@ final class LoginViewModel {
         }
         isLoading = true
         generalError = nil
-        apply(
+        await apply(
             try? await authRepository.completeOAuthLogin(code: code, state: state),
             unauthorizedMessage: "The site rejected the sign-in"
         )
@@ -96,15 +98,20 @@ final class LoginViewModel {
         generalError = cancelled ? "Sign-in was cancelled" : "Sign-in could not be opened"
     }
 
-    private func apply(_ result: Shared.Result<User>?, unauthorizedMessage: String) {
-        isLoading = false
-        guard let result else { return }
+    private func apply(_ result: Shared.Result<User>?, unauthorizedMessage: String) async {
+        guard let result else {
+            isLoading = false
+            return
+        }
         switch onEnum(of: result) {
         case .success:
+            try? await agentRepository.selectLoginUserAsAgent()
+            isLoading = false
             isLoginSuccess = true
         case .loading:
-            break
+            isLoading = false
         case let .error(failure):
+            isLoading = false
             generalError = switch NetworkError(failure.exception) {
             case .unauthorized: unauthorizedMessage
             case .timeout: "Connection timed out. Check your site URL."

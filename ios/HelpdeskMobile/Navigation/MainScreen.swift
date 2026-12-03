@@ -12,6 +12,21 @@ struct MainScreen: View {
     @State private var ticketsPresetRequest: PresetRequest?
     @State private var ticketsPath: [Screen] = []
     @State private var settingsPath: [Screen] = []
+    @State private var agentSwitcher: AgentSwitcherViewModel
+
+    init(
+        pendingDeepLink: Binding<DeepLink?>,
+        agentRepository: any AgentRepository,
+        onLogout: @escaping () -> Void,
+        onAddSite: @escaping () -> Void,
+        onSiteChanged: @escaping () -> Void
+    ) {
+        _pendingDeepLink = pendingDeepLink
+        self.onLogout = onLogout
+        self.onAddSite = onAddSite
+        self.onSiteChanged = onSiteChanged
+        _agentSwitcher = State(initialValue: AgentSwitcherViewModel(agentRepository: agentRepository))
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -31,6 +46,7 @@ struct MainScreen: View {
                         agentRepository: dependencies.agentRepository,
                         presetRequest: ticketsPresetRequest
                     )
+                    .agentChipToolbar()
                     .navigationDestination(for: Screen.self, destination: destination)
                 }
             }
@@ -40,6 +56,7 @@ struct MainScreen: View {
                         ticketRepository: dependencies.ticketRepository,
                         agentRepository: dependencies.agentRepository
                     )
+                    .agentChipToolbar()
                 }
             }
             Tab(BottomNavScreen.leaderboard.label, systemImage: BottomNavScreen.leaderboard.systemImage, value: .leaderboard) {
@@ -49,11 +66,15 @@ struct MainScreen: View {
                         agentRepository: dependencies.agentRepository,
                         teamRepository: dependencies.teamRepository
                     )
+                    .agentChipToolbar()
                 }
             }
             Tab(BottomNavScreen.settings.label, systemImage: BottomNavScreen.settings.systemImage, value: .settings) {
                 NavigationStack(path: $settingsPath) {
                     SettingsScreen(
+                        ticketRepository: dependencies.ticketRepository,
+                        authRepository: dependencies.authRepository,
+                        siteUrl: dependencies.activeSiteUrl,
                         onLogout: onLogout,
                         onAddSite: onAddSite,
                         onSiteChanged: onSiteChanged,
@@ -63,6 +84,7 @@ struct MainScreen: View {
                 }
             }
         }
+        .agentSwitcher(agentSwitcher)
         .onChange(of: pendingDeepLink, initial: true) { _, link in
             guard let link else { return }
             open(link)

@@ -32,7 +32,7 @@ final class StubAuthRepository: NSObject, AuthRepository, @unchecked Sendable {
     }
 
     func __otherSites(completionHandler: @escaping ([SiteProfile]?, (any Error)?) -> Void) {
-        completionHandler([], nil)
+        completionHandler([SiteProfile(id: "northwind", siteUrl: "https://northwind.example.com", userEmail: "priya.nair@example.com")], nil)
     }
 
     func __switchSite(profileId: String, completionHandler: @escaping ((any Error)?) -> Void) {

@@ -13,6 +13,7 @@ struct AppNavGraph: View {
             if isSignedIn == true {
                 MainScreen(
                     pendingDeepLink: $pendingDeepLink,
+                    agentRepository: dependencies.agentRepository,
                     onLogout: { isSignedIn = false },
                     onAddSite: { isAddingSite = true },
                     onSiteChanged: showMain
@@ -21,12 +22,17 @@ struct AppNavGraph: View {
                 .fullScreenCover(isPresented: $isAddingSite) {
                     LoginScreen(
                         authRepository: dependencies.authRepository,
+                        agentRepository: dependencies.agentRepository,
                         onLoginSuccess: showMain,
                         onCancel: { isAddingSite = false }
                     )
                 }
             } else if isSignedIn == false {
-                LoginScreen(authRepository: dependencies.authRepository, onLoginSuccess: showMain)
+                LoginScreen(
+                    authRepository: dependencies.authRepository,
+                    agentRepository: dependencies.agentRepository,
+                    onLoginSuccess: showMain
+                )
             }
         }
         .onAppear {

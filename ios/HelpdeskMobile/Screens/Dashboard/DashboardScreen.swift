@@ -53,6 +53,11 @@ private struct DashboardContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 HeroHeader(userName: userName)
+                    .overlay(alignment: .topTrailing) {
+                        AgentChip()
+                            .padding(.horizontal, Spacing.base)
+                            .safeAreaPadding(.top)
+                    }
                 QuickStatsRow(metrics: metrics, onOpenPreset: onOpenPreset)
                 SectionTitle("Overview")
                 MetricGrid(metrics: metrics)
