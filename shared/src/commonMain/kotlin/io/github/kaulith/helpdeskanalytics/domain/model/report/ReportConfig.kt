@@ -157,6 +157,9 @@ data class ReportConfig(
         )
 
         val DEFAULT_AGGREGATES = listOf(ReportAggregate(AggregateFunction.COUNT))
+
+        // Swift gets no all-defaults init from Kotlin/Native.
+        fun default(): ReportConfig = ReportConfig()
     }
 }
 

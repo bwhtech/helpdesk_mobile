@@ -29,20 +29,8 @@ object ExportMime {
  */
 object ReportExporter {
 
-    fun csvText(result: ReportResult): String {
-        val sb = StringBuilder()
-        sb.append(result.headers.joinToString(",") { csvEscape(it) }).append("\r\n")
-        result.groups.forEach { group ->
-            group.label?.let { sb.append(csvEscape(it)).append("\r\n") }
-            group.rows.forEach { row ->
-                sb.append(row.joinToString(",") { csvEscape(it) }).append("\r\n")
-            }
-        }
-        return sb.toString()
-    }
-
     fun exportCsv(context: Context, result: ReportResult, reportName: String): File =
-        outFile(context, reportName, "csv").also { it.writeText(csvText(result), Charsets.UTF_8) }
+        outFile(context, reportName, "csv").also { it.writeText(ReportCsv.text(result), Charsets.UTF_8) }
 
     fun exportPdf(context: Context, result: ReportResult, reportName: String): File =
         outFile(context, reportName, "pdf").also { file ->
@@ -162,7 +150,7 @@ object ReportExporter {
         asPdf: Boolean
     ) {
         context.contentResolver.openOutputStream(uri)?.use { out ->
-            if (asPdf) writePdf(result, reportName, out) else out.write(csvText(result).toByteArray())
+            if (asPdf) writePdf(result, reportName, out) else out.write(ReportCsv.text(result).toByteArray())
         }
     }
 
@@ -199,17 +187,4 @@ object ReportExporter {
 
     private fun timestamp(): String =
         SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
-
-    private fun csvEscape(s: String): String {
-        // Ticket text is customer-authored, and a spreadsheet reads a leading =, +, @ or
-        // control character as a formula; the apostrophe forces the cell to stay text.
-        val cell = if (s.firstOrNull() in FORMULA_LEAD_CHARS) "'$s" else s
-        return if (cell.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
-            "\"" + cell.replace("\"", "\"\"") + "\""
-        } else {
-            cell
-        }
-    }
-
-    private val FORMULA_LEAD_CHARS = setOf('=', '+', '@', '\t', '\r')
 }
