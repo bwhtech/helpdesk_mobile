@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "HelpdeskMobile"
 include(":android")
+include(":shared")

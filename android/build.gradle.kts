@@ -136,6 +136,7 @@ kotlin {
 
 dependencies {
 
+    implementation(project(":shared"))
     implementation("androidx.core:core-ktx:1.19.0")
     implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
