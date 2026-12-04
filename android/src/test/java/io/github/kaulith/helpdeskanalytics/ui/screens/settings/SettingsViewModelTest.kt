@@ -1,6 +1,7 @@
 package io.github.kaulith.helpdeskanalytics.ui.screens.settings
 
 import android.app.Application
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import io.github.kaulith.helpdeskanalytics.data.local.preferences.PreferencesManager
 import io.github.kaulith.helpdeskanalytics.data.local.profiles.ProfileStore
@@ -11,8 +12,10 @@ import io.github.kaulith.helpdeskanalytics.testing.MainDispatcherRule
 import io.github.kaulith.helpdeskanalytics.testing.credentialsManager
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -42,6 +45,11 @@ class SettingsViewModelTest {
             credentialsManager,
             FakeAgentRepository()
         )
+    }
+
+    @After
+    fun stopViewModel() {
+        viewModel.viewModelScope.cancel()
     }
 
     @Test
