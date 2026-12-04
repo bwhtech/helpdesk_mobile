@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
@@ -22,6 +23,7 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
+        withHostTest {}
     }
 
     val xcFramework = XCFramework("Shared")
@@ -47,11 +49,20 @@ kotlin {
             api("io.ktor:ktor-client-okhttp:3.6.2")
             api("androidx.datastore:datastore-preferences:1.2.1")
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+            implementation("io.ktor:ktor-client-mock:3.6.2")
+        }
         iosMain.dependencies {
             api("io.ktor:ktor-client-darwin:3.6.2")
             implementation("androidx.sqlite:sqlite-bundled:2.6.2")
         }
     }
+}
+
+tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+    providers.gradleProperty("iosTestDevice").orNull?.let(device::set)
 }
 
 room {
