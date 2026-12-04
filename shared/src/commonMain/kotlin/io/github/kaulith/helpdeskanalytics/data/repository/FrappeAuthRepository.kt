@@ -64,11 +64,13 @@ class FrappeAuthRepository(
 
     override suspend fun logout() {
         deviceRegistration.unregisterCurrentDevice()
-        revokeOAuthSession()
+        val siteUrl = credentialsManager.getSiteUrl()
+        val accessToken = credentialsManager.getAccessToken()
         preferencesManager.clearProfile()
         credentialsManager.removeProfile()
         credentialsManager.signedInSites().keys.firstOrNull()?.let(::useProfile)
         apiServiceProvider.invalidate()
+        if (siteUrl != null && accessToken != null) revokeOAuthSession(siteUrl, accessToken)
     }
 
     override suspend fun otherSites(): List<SiteProfile> =
@@ -121,10 +123,8 @@ class FrappeAuthRepository(
         return user
     }
 
-    // Best effort: a site that refuses the revoke still loses the tokens locally.
-    private suspend fun revokeOAuthSession() {
-        val siteUrl = credentialsManager.getSiteUrl() ?: return
-        val accessToken = credentialsManager.getAccessToken() ?: return
+    // Best effort, after the tokens are gone locally: an app killed mid revoke must not come back signed in with them.
+    private suspend fun revokeOAuthSession(siteUrl: String, accessToken: String) {
         runCatching { oAuthClient.revoke(siteUrl, accessToken) }
     }
 }
