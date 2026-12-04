@@ -24,7 +24,7 @@ class UserDefaultsProfileStorageTest {
     @OptIn(ExperimentalForeignApi::class)
     @Test
     fun `deleting a database removes its file and the sqlite side files`() {
-        val paths = listOf("", "-wal", "-shm", "-journal").map { appStoragePath("helpdesk_analytics_db_8d3f6a2e$it") }
+        val paths = listOf("", "-wal", "-shm", "-journal", ".lck").map { appStoragePath("helpdesk_analytics_db_8d3f6a2e$it") }
         paths.forEach { NSFileManager.defaultManager.createFileAtPath(it, null, null) }
 
         UserDefaultsProfileStorage().deleteDatabase("helpdesk_analytics_db_8d3f6a2e")
