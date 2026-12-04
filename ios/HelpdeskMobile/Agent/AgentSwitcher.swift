@@ -104,8 +104,8 @@ struct AgentSelectorSheet: View {
                     }
                 }
                 Section(activeAgent != nil && searchQuery.isEmpty ? "All agents" : "") {
-                    ForEach(filteredAgents.filter { $0.email != activeAgent?.email }, id: \.email) { agent in
-                        AgentRow(agent: agent, isSelected: false) {
+                    ForEach(filteredAgents.filter { !searchQuery.isEmpty || $0.email != activeAgent?.email }, id: \.email) { agent in
+                        AgentRow(agent: agent, isSelected: agent.email == activeAgent?.email) {
                             onAgentSelected(agent)
                             dismiss()
                         }
