@@ -20,7 +20,7 @@ class UserDefaultsProfileStorage : ProfileStorage {
 
     @OptIn(ExperimentalForeignApi::class)
     override fun deleteDatabase(name: String) {
-        listOf("", "-wal", "-shm", "-journal").forEach { suffix ->
+        listOf("", "-wal", "-shm", "-journal", ".lck").forEach { suffix ->
             NSFileManager.defaultManager.removeItemAtPath(appStoragePath(name + suffix), null)
         }
     }
