@@ -53,7 +53,7 @@ class FakeFrappeApiService : FrappeApiService {
     ): FrappeListResponse<TicketDto> {
         ticketFetches++
         ticketsGate?.await()
-        val assignee = filters?.let { ASSIGN_FILTER.find(it)?.groupValues?.get(1) }
+        val assignee = filters?.let { ASSIGN_FILTER.find(it)?.groupValues?.get(1) }?.replace("\\\"", "\"")
         return FrappeListResponse(tickets.filter { assignee == null || it.assign.orEmpty().contains(assignee) })
     }
 

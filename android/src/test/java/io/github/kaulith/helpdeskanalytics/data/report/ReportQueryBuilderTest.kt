@@ -175,7 +175,7 @@ class ReportQueryBuilderTest {
             )
         )
 
-        assertEquals("""[["_assign","like","%ann@x.io%"]]""", query.filters)
+        assertEquals("""[["_assign","like","%\"ann@x.io\"%"]]""", query.filters)
     }
 
     @Test
