@@ -13,6 +13,10 @@ targets:
   HelpdeskMobile:
     type: application
     platform: iOS
+    scheme:
+      testTargets:
+        - name: HelpdeskMobileUITests
+          parallelizable: false
     sources:
       - HelpdeskMobile
     preBuildScripts:
@@ -40,3 +44,17 @@ targets:
         UILaunchScreen: {}
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [io.github.kaulith.helpdeskanalytics.refresh]
+  HelpdeskMobileUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - HelpdeskMobileUITests
+    dependencies:
+      - target: HelpdeskMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kaulith.helpdeskanalytics.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: HelpdeskMobile
