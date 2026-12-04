@@ -59,6 +59,28 @@ final class SignedInFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Open by status"].waitForExistence(timeout: 5))
     }
 
+    func testReadOnlySwitchSelectsTheAgent() {
+        let chip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Agent: ")).firstMatch
+        let ownName = String(chip.label.dropFirst("Agent: ".count))
+        addTeardownBlock { @MainActor in
+            chip.tap()
+            self.button(containing: ownName).tap()
+        }
+
+        chip.tap()
+        button(containing: "Daniel Okafor").tap()
+        let readOnly = app.alerts.buttons["Read only"]
+        XCTAssertTrue(app.wait(for: app.navigationBars["Select agent"], toMatch: "exists == false", timeout: 5))
+        XCTAssertTrue(app.wait(for: readOnly, toMatch: "isHittable == true", timeout: 5))
+        readOnly.tap()
+
+        XCTAssertTrue(app.buttons["Agent: Daniel Okafor"].waitForExistence(timeout: timeout))
+    }
+
+    private func button(containing text: String) -> XCUIElement {
+        app.collectionViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
     private func staticText(containing text: String) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
