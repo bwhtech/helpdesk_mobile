@@ -2,6 +2,7 @@ package io.github.kaulith.helpdeskanalytics.notifications
 
 import io.github.kaulith.helpdeskanalytics.data.local.preferences.PreferencesManager
 import io.github.kaulith.helpdeskanalytics.data.remote.api.ApiServiceProvider
+import io.github.kaulith.helpdeskanalytics.data.remote.api.FrappeApiService
 import io.github.kaulith.helpdeskanalytics.data.remote.frappeJson
 import io.github.kaulith.helpdeskanalytics.domain.model.TicketFocus
 import kotlinx.coroutines.flow.first
@@ -23,7 +24,7 @@ class TicketPoller(
             ?: preferencesManager.loggedInUserEmail.first()
             ?: return
         val tickets = apiServiceProvider.getService()
-            .getTickets(fields = FIELDS, filters = """[["_assign","like","%$agent%"]]""")
+            .getTickets(fields = FIELDS, filters = "[${FrappeApiService.assignedTo(agent)}]")
             .data
         val replies = tickets.associate { it.name to it.lastCustomerResponse.orEmpty() }
         val subjects = tickets.associate { it.name to it.subject.orEmpty() }
