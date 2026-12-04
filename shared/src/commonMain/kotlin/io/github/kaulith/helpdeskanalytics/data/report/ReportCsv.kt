@@ -18,9 +18,14 @@ object ReportCsv {
     }
 
     private fun csvEscape(s: String): String {
-        // Ticket text is customer-authored, and a spreadsheet reads a leading =, +, @ or
+        // Ticket text is customer-authored, and a spreadsheet reads a leading =, +, -, @ or
         // control character as a formula; the apostrophe forces the cell to stay text.
-        val cell = if (s.firstOrNull() in FORMULA_LEAD_CHARS) "'$s" else s
+        // A lone dash is how an empty value prints and a negative number has to stay one.
+        val startsFormula = when (s.firstOrNull()) {
+            '-' -> s.length > 1 && s.toDoubleOrNull() == null
+            else -> s.firstOrNull() in FORMULA_LEAD_CHARS
+        }
+        val cell = if (startsFormula) "'$s" else s
         return if (cell.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
             "\"" + cell.replace("\"", "\"\"") + "\""
         } else {
