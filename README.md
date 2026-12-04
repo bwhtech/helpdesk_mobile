@@ -114,6 +114,14 @@ and run `./gradlew assembleRelease`. Tagging a commit `v1.2.3` builds and
 publishes the APK through GitHub Actions, and the version number comes from the
 tag.
 
+The iOS app needs a Mac with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen),
+plus the JDK and `local.properties` above, since Xcode builds the shared Kotlin
+framework through Gradle:
+
+1. `xcodegen generate --spec ios/project.yml`.
+2. Open `ios/HelpdeskMobile.xcodeproj` and run the `HelpdeskMobile` scheme on a
+   simulator. A phone needs your own development team set under Signing.
+
 Nothing secret is committed. Credentials are entered at sign in, and the signing
 key and Firebase config stay out of the repo.
 
