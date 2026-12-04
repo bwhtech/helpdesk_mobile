@@ -70,6 +70,7 @@ class TicketDetailScreenTest {
     }
 
     private fun sendReply() {
+        composeRule.onNodeWithText("Reply").performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("Fixed in the latest update")
         composeRule.onNodeWithText("Send").performClick()
     }
