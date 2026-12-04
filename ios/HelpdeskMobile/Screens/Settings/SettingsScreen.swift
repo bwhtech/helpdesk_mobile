@@ -72,12 +72,12 @@ struct SettingsScreen: View {
             }
 
             Section("Appearance") {
-                Picker("Theme", selection: Binding(get: { themePreferences.themeMode }, set: themePreferences.setThemeMode)) {
+                Picker("Theme", selection: Binding(get: { themePreferences.themeMode }, set: { themePreferences.setThemeMode($0) })) {
                     Text("System default").tag(ThemeMode.system)
                     Text("Light").tag(ThemeMode.light)
                     Text("Dark").tag(ThemeMode.dark)
                 }
-                Picker("Accent", selection: Binding(get: { themePreferences.colorSchemeKey }, set: themePreferences.setColorScheme)) {
+                Picker("Accent", selection: Binding(get: { themePreferences.colorSchemeKey }, set: { themePreferences.setColorScheme($0) })) {
                     ForEach(AppColorScheme.allCases) { scheme in
                         Label {
                             Text(scheme.label)

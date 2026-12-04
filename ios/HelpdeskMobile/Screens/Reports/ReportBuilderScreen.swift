@@ -112,7 +112,7 @@ struct ReportBuilderScreen: View {
             }
 
             Section {
-                Picker("Report type", selection: Binding(get: { config.mode }, set: viewModel.setMode)) {
+                Picker("Report type", selection: Binding(get: { config.mode }, set: { viewModel.setMode($0) })) {
                     ForEach(ReportMode.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -152,7 +152,7 @@ struct ReportBuilderScreen: View {
 
             if isSummary {
                 Section("Chart") {
-                    Picker("Chart", selection: Binding(get: { config.chartType }, set: viewModel.setChartType)) {
+                    Picker("Chart", selection: Binding(get: { config.chartType }, set: { viewModel.setChartType($0) })) {
                         ForEach(ChartType.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
                 }
@@ -237,12 +237,12 @@ struct ReportBuilderScreen: View {
 
     private var groupAndSortSection: some View {
         Section("Group & sort") {
-            Picker("Group by", selection: Binding(get: { config.groupBy }, set: viewModel.setGroupBy)) {
+            Picker("Group by", selection: Binding(get: { config.groupBy }, set: { viewModel.setGroupBy($0) })) {
                 Text("None").tag(ReportColumn?.none)
                 ForEach(groupOptions, id: \.self) { Text($0.label).tag(ReportColumn?.some($0)) }
             }
             if !isSummary {
-                Picker("Sort by", selection: Binding(get: { config.sortBy }, set: viewModel.setSortBy)) {
+                Picker("Sort by", selection: Binding(get: { config.sortBy }, set: { viewModel.setSortBy($0) })) {
                     Text("None").tag(ReportColumn?.none)
                     ForEach(ReportColumn.allCases, id: \.self) { Text($0.label).tag(ReportColumn?.some($0)) }
                 }
