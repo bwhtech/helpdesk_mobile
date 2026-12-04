@@ -91,7 +91,7 @@ private fun String.toCommaList(): List<String> =
     split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
 private fun String.toDate(): LocalDate? =
-    toLongOrNull()?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(zone).date }
+    toLongOrNull()?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date }
 
 private fun String.toDatePair(): Pair<LocalDate, LocalDate>? {
     val parts = split(",")
