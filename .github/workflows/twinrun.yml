@@ -7,4 +7,4 @@ permissions:
 
 jobs:
   build:
-    uses: kaulith/twinrun/.github/workflows/build.yml@f05f21ea8433ec8942fc63ac074077712f0f09d6 # main
+    uses: kaulith/twinrun/.github/workflows/build.yml@28e843cb1a6456ac7df0a65d0eee6e5753156e8d # main

@@ -1,5 +1,6 @@
 appId: io.github.kaulith.helpdeskanalytics
 ---
-- launchApp
-- tapOn: "Open: .*, opens the ticket list"
-- tapOn: "SLA trend demo 6"
+- openLink: helpdesk://tickets
+- tapOn:
+    text: "\\d+"
+    index: 0
