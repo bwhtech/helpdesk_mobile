@@ -130,10 +130,10 @@ fun AgentSelectorSheet(
                 }
 
                 items(
-                    items = filteredAgents.filter { it.email != activeAgent?.email },
+                    items = filteredAgents.filter { searchQuery.isNotBlank() || it.email != activeAgent?.email },
                     key = { it.email },
                 ) { agent ->
-                    AgentRow(agent = agent, isSelected = false, onClick = {
+                    AgentRow(agent = agent, isSelected = agent.email == activeAgent?.email, onClick = {
                         onAgentSelected(agent)
                         onDismiss()
                     })
