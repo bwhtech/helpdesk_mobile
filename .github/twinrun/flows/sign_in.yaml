@@ -1,7 +1,4 @@
 appId: io.github.kaulith.helpdeskanalytics
-env:
-  MAESTRO_API_KEY: replay-key
-  MAESTRO_API_SECRET: replay-secret
 ---
 - launchApp:
     clearState: true
@@ -9,12 +6,12 @@ env:
 - tapOn: "https://support.frappe.io"
 - pressKey: Remote Dpad Down
 - eraseText: 60
-- inputText: "https://dev.localhost"
+- inputText: '${typeof MAESTRO_SITE_URL === "undefined" ? "https://dev.localhost" : MAESTRO_SITE_URL}'
 - hideKeyboard
 - tapOn: "API Key"
-- inputText: ${MAESTRO_API_KEY}
+- inputText: '${typeof MAESTRO_API_KEY === "undefined" ? "replay-key" : MAESTRO_API_KEY}'
 - tapOn: "API Secret"
-- inputText: ${MAESTRO_API_SECRET}
+- inputText: '${typeof MAESTRO_API_SECRET === "undefined" ? "replay-secret" : MAESTRO_API_SECRET}'
 - hideKeyboard
 - tapOn: "Sign in"
 - assertVisible: "Resolved today"

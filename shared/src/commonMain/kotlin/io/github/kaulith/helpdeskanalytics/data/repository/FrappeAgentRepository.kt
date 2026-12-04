@@ -12,6 +12,7 @@ import io.github.kaulith.helpdeskanalytics.domain.repository.AgentRepository
 import io.github.kaulith.helpdeskanalytics.util.Result
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.last
@@ -57,7 +58,7 @@ class FrappeAgentRepository(
             } else {
                 null
             }
-        }
+        }.distinctUntilChanged()
     }
 
     // Roles not cached yet still offer the key; a refused mint is reported either way.
