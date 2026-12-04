@@ -1,7 +1,7 @@
 # Helpdesk Mobile
 
-An Android app for [Frappe Helpdesk](https://github.com/frappe/helpdesk). Read your
-tickets and see how the queue is doing, from your phone.
+An Android and iPhone app for [Frappe Helpdesk](https://github.com/frappe/helpdesk).
+Read your tickets and see how the queue is doing, from your phone.
 
 Replying, commenting, and changing status or priority need an agent to write as,
 which the app sets up when you pick one in Settings. Until then it stays read
@@ -33,7 +33,10 @@ Download the APK from the [latest release](https://github.com/kaulith/helpdesk-m
 and open it on your phone. Android will ask you to allow installs from your
 browser or file manager the first time.
 
-Sideloaded apps do not update themselves. Two options:
+The iPhone app has no download yet; build it from source (see
+[Building it yourself](#building-it-yourself)). It needs iOS 18 or later.
+
+Sideloaded Android apps do not update themselves. Two options:
 
 - [Obtainium](https://github.com/ImranR98/Obtainium): add this repo's URL once and
   it will tell you when a new release is out.
@@ -45,8 +48,8 @@ one and keeps your data.
 
 ## Signing in
 
-Two ways in. Either stores its credentials in encrypted preferences on the device,
-and neither is sent anywhere except your site.
+Two ways in. Either stores its credentials on the device, in encrypted preferences
+on Android and the Keychain on iPhone, and neither is sent anywhere except your site.
 
 ### With your account
 
@@ -100,6 +103,16 @@ needs the System Manager role.
 Push notifications come from [helpdesk_push](https://github.com/kaulith/helpdesk-push),
 a small Frappe app that watches tickets and sends through Firebase. Without it the
 app still works; you just refresh by hand.
+
+Push isn't on the iPhone app yet. It checks for new tickets in the background
+instead, as often as iOS allows.
+
+## How the code is laid out
+
+- `shared/`: Kotlin Multiplatform module with the network, database and domain
+  code both apps use.
+- `android/`: the Android app, in Jetpack Compose.
+- `ios/`: the iPhone app, in SwiftUI.
 
 ## Building it yourself
 
