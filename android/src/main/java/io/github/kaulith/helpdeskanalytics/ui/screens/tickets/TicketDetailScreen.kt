@@ -1,5 +1,6 @@
 package io.github.kaulith.helpdeskanalytics.ui.screens.tickets
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -42,6 +44,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -808,8 +811,10 @@ private fun TicketComposer(
     onAddComment: (String) -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
+    var isOpen by remember { mutableStateOf(false) }
     var isReply by remember { mutableStateOf(true) }
     var text by remember { mutableStateOf("") }
+    BackHandler(enabled = isOpen) { isOpen = false }
     val isSending = if (isReply) isSendingReply else isAddingComment
 
     val templates = remember {
@@ -828,17 +833,40 @@ private fun TicketComposer(
             .padding(horizontal = Spacing.base, vertical = Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
-                selected = isReply,
-                onClick = { isReply = true },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2)
-            ) { Text("Reply") }
-            SegmentedButton(
-                selected = !isReply,
-                onClick = { isReply = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2)
-            ) { Text("Comment") }
+        if (!isOpen) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+            ) {
+                FilledTonalButton(
+                    onClick = { isReply = true; isOpen = true },
+                    modifier = Modifier.weight(1f),
+                    shape = FrappeRadius.full
+                ) { Text("Reply") }
+                OutlinedButton(
+                    onClick = { isReply = false; isOpen = true },
+                    modifier = Modifier.weight(1f),
+                    shape = FrappeRadius.full
+                ) { Text("Comment") }
+            }
+            return@Column
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
+                SegmentedButton(
+                    selected = isReply,
+                    onClick = { isReply = true },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2)
+                ) { Text("Reply") }
+                SegmentedButton(
+                    selected = !isReply,
+                    onClick = { isReply = false },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2)
+                ) { Text("Comment") }
+            }
+            IconButton(onClick = { isOpen = false }) {
+                Icon(Icons.Outlined.Close, contentDescription = "Close")
+            }
         }
         if (isReply) {
             Row(
@@ -896,6 +924,7 @@ private fun TicketComposer(
                     if (body.isNotEmpty()) {
                         if (isReply) onSendReply(body) else onAddComment(body)
                         text = ""
+                        isOpen = false
                     }
                 },
                 enabled = !isSending && text.isNotBlank(),
