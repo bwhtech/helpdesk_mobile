@@ -297,7 +297,7 @@ private fun AgentRow(agent: AgentPerformance) {
             RankBadge(agent.rank)
             InitialsAvatar(
                 name = agent.agentName,
-                isSelected = agent.isCurrentUser || agent.rank <= 3
+                isSelected = agent.isCurrentUser
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
