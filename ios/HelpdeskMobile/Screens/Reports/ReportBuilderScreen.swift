@@ -121,7 +121,7 @@ struct ReportBuilderScreen: View {
             }
 
             Section("Date range") {
-                Picker("Created", selection: Binding(get: { config.dateRange }, set: pickDateRange)) {
+                Picker("Created", selection: Binding(get: { config.dateRange }, set: { pickDateRange($0) })) {
                     ForEach(DateRangePreset.allCases, id: \.self) { preset in
                         Text(preset == .custom && config.dateRange == .custom ? dateRangeLabel : preset.label).tag(preset)
                     }
