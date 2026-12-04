@@ -39,10 +39,7 @@ final class OAuthSignInTests: XCTestCase {
             passwordField.tap()
             passwordField.typeText(password)
             app.webViews.buttons["Continue"].tap()
-            let notNow = app.alerts.buttons["Not Now"]
-            if notNow.waitForExistence(timeout: 10) {
-                notNow.tap()
-            }
+            app.dismissSavePassword()
         }
         let allow = app.webViews.buttons["Allow"]
         if allow.waitForExistence(timeout: 15) {

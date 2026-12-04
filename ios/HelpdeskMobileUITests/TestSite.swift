@@ -79,6 +79,14 @@ extension XCUIApplication {
         secureTextFields.firstMatch.tap()
         secureTextFields.firstMatch.typeText(site.apiSecret)
         buttons["Sign in"].tap()
+        dismissSavePassword()
+    }
+
+    func dismissSavePassword() {
+        let notNow = buttons["Not Now"].firstMatch
+        guard notNow.waitForExistence(timeout: 10), wait(for: notNow, toMatch: "isHittable == true", timeout: 5) else { return }
+        notNow.tap()
+        XCTAssertTrue(wait(for: notNow, toMatch: "exists == false", timeout: 5))
     }
 
     func enterSiteUrl(_ url: String) {
@@ -89,9 +97,13 @@ extension XCUIApplication {
     }
 
     func waitForDashboard(timeout: TimeInterval) -> Bool {
-        let tabsHittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: tabBars.buttons["Analytics"])
-        return staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Hi, ")).firstMatch.waitForExistence(timeout: timeout)
-            && XCTWaiter().wait(for: [tabsHittable], timeout: timeout) == .completed
+        staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Hi, ")).firstMatch.waitForExistence(timeout: timeout)
+            && wait(for: tabBars.buttons["Analytics"], toMatch: "isHittable == true", timeout: timeout)
+    }
+
+    func wait(for element: XCUIElement, toMatch predicate: String, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
     func disconnect() {

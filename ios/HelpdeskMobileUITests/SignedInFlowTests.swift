@@ -43,7 +43,11 @@ final class SignedInFlowTests: XCTestCase {
         while !reports.exists { app.swipeUp() }
         reports.tap()
         app.buttons["New report"].firstMatch.tap()
-        app.buttons["Summary"].tap()
+        let summary = app.buttons["Summary"]
+        XCTAssertTrue(app.staticTexts["Date range"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.wait(for: summary, toMatch: "isHittable == true", timeout: 5))
+        summary.tap()
+        XCTAssertTrue(app.wait(for: summary, toMatch: "isSelected == true", timeout: 5))
         XCTAssertTrue(staticText(containing: "group").waitForExistence(timeout: timeout))
 
         app.buttons["Save"].firstMatch.tap()
