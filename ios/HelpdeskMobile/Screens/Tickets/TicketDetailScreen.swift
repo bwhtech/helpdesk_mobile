@@ -545,6 +545,7 @@ private struct TicketComposer: View {
     let onSendReply: (String) -> Void
     let onAddComment: (String) -> Void
 
+    @State private var isOpen = false
     @State private var isReply = true
     @State private var text = ""
     @Environment(\.appColors) private var colors
@@ -553,12 +554,38 @@ private struct TicketComposer: View {
     private var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Picker("Message type", selection: $isReply) {
-                Text("Reply").tag(true)
-                Text("Comment").tag(false)
+        if isOpen {
+            form
+        } else {
+            HStack(spacing: Spacing.sm) {
+                Button { isReply = true; isOpen = true } label: {
+                    Text("Reply").frame(maxWidth: .infinity, minHeight: 30)
+                }
+                .buttonStyle(.borderedProminent)
+                Button { isReply = false; isOpen = true } label: {
+                    Text("Comment").frame(maxWidth: .infinity, minHeight: 30)
+                }
+                .buttonStyle(.bordered)
             }
-            .pickerStyle(.segmented)
+            .buttonBorderShape(.capsule)
+            .padding(.horizontal, Spacing.base)
+            .padding(.vertical, Spacing.sm)
+        }
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(spacing: Spacing.sm) {
+                Picker("Message type", selection: $isReply) {
+                    Text("Reply").tag(true)
+                    Text("Comment").tag(false)
+                }
+                .pickerStyle(.segmented)
+                Button { isOpen = false } label: {
+                    Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("Close")
+            }
 
             if isReply {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -597,6 +624,7 @@ private struct TicketComposer: View {
                     guard !body.isEmpty else { return }
                     if isReply { onSendReply(body) } else { onAddComment(body) }
                     text = ""
+                    isOpen = false
                 } label: {
                     HStack(spacing: Spacing.xs) {
                         if isSending { ProgressView().controlSize(.small) }

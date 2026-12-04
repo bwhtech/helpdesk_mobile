@@ -46,7 +46,8 @@ class TicketsTest : AppTest() {
         openTickets()
         composeRule.onNode(ticket("104")).performClick()
 
-        composeRule.waitUntilExactlyOneExists(hasSetTextAction(), TIMEOUT)
+        composeRule.waitUntilExactlyOneExists(hasText("Reply"), TIMEOUT)
+        composeRule.onNodeWithText("Reply").performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("Fixed in the latest update")
         // The keyboard is still sliding the composer up, so a tap by position can miss.
         composeRule.onNodeWithText("Send").performSemanticsAction(SemanticsActions.OnClick)
