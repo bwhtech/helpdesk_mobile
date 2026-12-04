@@ -53,16 +53,12 @@ final class AgentSwitcherViewModel {
     }
 
     // Selects the agent the write-key prompt is asking about, minting their key.
-    func confirmWriteKey() async {
-        guard let agent = writeKeyPromptAgent else { return }
-        writeKeyPromptAgent = nil
+    func confirmWriteKey(_ agent: Agent) async {
         await activate(agent, provisionWriteKey: true)
     }
 
     // Selects that agent for reading only, leaving their API secret alone.
-    func skipWriteKey() async {
-        guard let agent = writeKeyPromptAgent else { return }
-        writeKeyPromptAgent = nil
+    func skipWriteKey(_ agent: Agent) async {
         await activate(agent, provisionWriteKey: false)
     }
 

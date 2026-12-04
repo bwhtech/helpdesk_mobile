@@ -20,9 +20,9 @@ struct AgentSwitcher: ViewModifier {
                 "Write as \(viewModel.writeKeyPromptAgent?.name ?? "")?",
                 isPresented: Binding { viewModel.writeKeyPromptAgent != nil } set: { if !$0 { viewModel.writeKeyPromptAgent = nil } },
                 presenting: viewModel.writeKeyPromptAgent
-            ) { _ in
-                Button("Issue key") { Task { await viewModel.confirmWriteKey() } }
-                Button("Read only") { Task { await viewModel.skipWriteKey() } }
+            ) { agent in
+                Button("Issue key") { Task { await viewModel.confirmWriteKey(agent) } }
+                Button("Read only") { Task { await viewModel.skipWriteKey(agent) } }
                 Button("Cancel", role: .cancel) {}
             } message: { agent in
                 Text("Frappe issues \(agent.name) a new API secret so replies and edits are recorded as them. Their old secret stops working, and anything else using it breaks until it is updated.\n\nRead only keeps their key untouched; you can still browse their tickets and receive their notifications.")
