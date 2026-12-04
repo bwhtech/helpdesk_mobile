@@ -26,7 +26,7 @@ fun <T> FilterCondition<T>.matches(item: T): Boolean = when (field.type) {
     FilterFieldType.NUMBER -> matchesNumber(field.number(item), operator, value)
     else -> {
         val values = field.list(item).ifEmpty { listOfNotNull(field.text(item)) }
-        matchesText(values, operator, value)
+        value.isBlank() || matchesText(values, operator, value)
     }
 }
 
