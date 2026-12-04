@@ -1,0 +1,78 @@
+name: HelpdeskMobile
+options:
+  bundleIdPrefix: io.github.kaulith
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.3.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HelpdeskMobile:
+    type: application
+    platform: iOS
+    scheme:
+      testTargets:
+        - name: HelpdeskMobileTests
+          parallelizable: false
+        - name: HelpdeskMobileUITests
+          parallelizable: false
+    sources:
+      - HelpdeskMobile
+    preBuildScripts:
+      - name: Build shared framework
+        script: cd "$SRCROOT/.." && ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kaulith.helpdeskanalytics
+        PRODUCT_NAME: Helpdesk
+        TARGETED_DEVICE_FAMILY: "1"
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Shared
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Helpdesk
+    info:
+      path: HelpdeskMobile/Resources/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.kaulith.helpdeskanalytics
+            CFBundleURLSchemes: [helpdesk]
+        UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [io.github.kaulith.helpdeskanalytics.refresh]
+  HelpdeskMobileTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - HelpdeskMobileTests
+    dependencies:
+      - target: HelpdeskMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kaulith.helpdeskanalytics.tests
+        TARGETED_DEVICE_FAMILY: "1"
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+        GENERATE_INFOPLIST_FILE: YES
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Helpdesk.app/Helpdesk
+        BUNDLE_LOADER: $(TEST_HOST)
+  HelpdeskMobileUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - HelpdeskMobileUITests
+    dependencies:
+      - target: HelpdeskMobile
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kaulith.helpdeskanalytics.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: HelpdeskMobile

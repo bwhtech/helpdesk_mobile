@@ -37,20 +37,27 @@ Every pull request must pass four checks before it can merge, and must be up to 
 with `develop`:
 
 - `build`: gradle wrapper validation, `assembleDebug`, a check that the exported Room
-  schema under `app/schemas` is committed, `lintDebug`, `testDebugUnitTest`, and
+  schema under `shared/schemas` is committed, `lintDebug`, `testDebugUnitTest`, and
   `assembleInternal`. The last one is the minified variant, so R8 and resource
   shrinking run against `proguard-rules.pro` on every change rather than for the first
   time at the release tag.
 - `detekt`: static analysis against `config/detekt/detekt.yml`, in its own job of the
   `build` workflow.
 - `emulator-tests`: `connectedDebugAndroidTest` on an API 35 emulator, in its own job of
-  the `build` workflow. The tests under `app/src/androidTest` sign in to a fake Helpdesk
+  the `build` workflow. The tests under `android/src/androidTest` sign in to a fake Helpdesk
   site that runs on the device and answers from the JSON under
-  `app/src/androidTest/assets/fake_site`, one file per request path, so they need no
+  `android/src/androidTest/assets/fake_site`, one file per request path, so they need no
   secrets. A failed run uploads a screenshot of each failing test, the report and
   logcat.
 - `gitleaks`: the `secret-scan` workflow, gitleaks over the full history, pinned by
   version and SHA256.
+
+The `ios` job of the `build` workflow runs on macOS: the `:shared` tests on an iPhone
+simulator (`iosSimulatorArm64Test`), then `xcodebuild test` on the XcodeGen project, which
+builds the app and runs the UI tests under `ios/HelpdeskMobileUITests`. Those drive a live
+site and skip themselves unless the `HELPDESK_SITE_URL`, `HELPDESK_API_KEY` and
+`HELPDESK_API_SECRET` secrets are set (`HELPDESK_USER_EMAIL` and `HELPDESK_PASSWORD` for the
+browser sign-in), so they skip on pull requests from forks.
 
 Lint is gated on errors only; warnings do not fail the build. Fix a new lint error or
 detekt finding rather than adding it to a baseline.
@@ -66,8 +73,14 @@ nothing is committed. A screen whose pixels depend on the clock stays out of
 ## Local setup
 
 Copy `local.properties.sample` to `local.properties` and fill in the SDK path. The
-Firebase config at `app/google-services.json` is not in the repository; CI builds use
-`app/google-services.json.sample`, which carries the package name and nothing else.
+Firebase config at `android/google-services.json` is not in the repository; CI builds use
+`android/google-services.json.sample`, which carries the package name and nothing else.
+
+`./gradlew :shared:iosSimulatorArm64Test -PiosTestDevice=<udid>` runs the shared tests on
+that simulator (`xcrun simctl list devices` gives the udid), and
+`./gradlew :shared:testAndroidHostTest` runs the common ones on the JVM. The simulator
+tests run as a bare process with no keychain, so `KeychainCredentialsManager` is covered
+only through the app.
 
 `./gradlew connectedDebugAndroidTest` installs a debug build on every connected device
 and clears its data before each test. With a phone attached, set `ANDROID_SERIAL` to the

@@ -10,7 +10,7 @@
 .cxx
 local.properties
 /docs/
-app/google-services.json
+android/google-services.json
 
 # Signing keys must never be committed.
 *.jks

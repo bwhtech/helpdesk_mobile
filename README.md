@@ -105,14 +105,22 @@ app still works; you just refresh by hand.
 
 1. Copy `local.properties.sample` to `local.properties` and set `sdk.dir`.
 2. Create a Firebase project, add an Android app for your package name, and put
-   the downloaded `google-services.json` in `app/`. The file is untracked;
-   `app/google-services.json.sample` shows the shape.
+   the downloaded `google-services.json` in `android/`. The file is untracked;
+   `android/google-services.json.sample` shows the shape.
 3. `./gradlew assembleDebug`.
 
 For a signed release build, fill in the `release.*` keys in `local.properties`
 and run `./gradlew assembleRelease`. Tagging a commit `v1.2.3` builds and
 publishes the APK through GitHub Actions, and the version number comes from the
 tag.
+
+The iOS app needs a Mac with Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen),
+plus the JDK and `local.properties` above, since Xcode builds the shared Kotlin
+framework through Gradle:
+
+1. `xcodegen generate --spec ios/project.yml`.
+2. Open `ios/HelpdeskMobile.xcodeproj` and run the `HelpdeskMobile` scheme on a
+   simulator. A phone needs your own development team set under Signing.
 
 Nothing secret is committed. Credentials are entered at sign in, and the signing
 key and Firebase config stay out of the repo.

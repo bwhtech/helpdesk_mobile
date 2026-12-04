@@ -35,25 +35,27 @@ jobs:
       # forks cannot read it. The sample carries the package name, which is all
       # the google-services plugin needs to generate resources for a debug build.
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       - name: Build
         run: ./gradlew assembleDebug
 
       - name: Check the room schema is committed
-        run: git diff --exit-code -- app/schemas
+        run: git diff --exit-code -- shared/schemas
 
       - name: Lint
         run: ./gradlew lintDebug
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testDebugUnitTest :shared:testAndroidHostTest
 
       - name: Annotate test results
         if: always()
         uses: mikepenz/action-junit-report@a9170d5795813c01ab4901ffb045b52bab4ab09d # v6.5.0
         with:
-          report_paths: app/build/test-results/testDebugUnitTest/TEST-*.xml
+          report_paths: |
+            android/build/test-results/testDebugUnitTest/TEST-*.xml
+            shared/build/test-results/testAndroidHostTest/TEST-*.xml
           detailed_summary: true
 
       # Exercises the proguard rules, which the release tag would otherwise hit first.
@@ -66,8 +68,8 @@ jobs:
         with:
           name: build-reports
           path: |
-            app/build/reports/tests/testDebugUnitTest
-            app/build/reports/lint-results-debug.html
+            android/build/reports/tests/testDebugUnitTest
+            android/build/reports/lint-results-debug.html
 
   detekt:
     runs-on: ubuntu-latest
@@ -86,7 +88,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
 
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       - name: Detekt
         run: ./gradlew detekt
@@ -96,7 +98,78 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: detekt-report
-          path: app/build/reports/detekt/detekt.html
+          path: android/build/reports/detekt/detekt.html
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('build.gradle.kts') }}
+
+      - name: Use the sample Firebase config
+        run: cp android/google-services.json.sample android/google-services.json
+
+      - name: Pick a simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next(d["udid"] for runtime, devices in json.load(sys.stdin)["devices"].items() if "iOS" in runtime for d in devices if d["name"].startswith("iPhone")))')
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+
+      - name: Shared tests on the simulator
+        run: ./gradlew :shared:iosSimulatorArm64Test -PiosTestDevice="$SIMULATOR"
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec ios/project.yml
+
+      # The UI tests drive a live site and skip themselves without it. An empty
+      # secret would still set the variable, so only the ones present are passed.
+      - name: Build the app and run the UI tests
+        env:
+          SITE_URL: ${{ secrets.HELPDESK_SITE_URL }}
+          API_KEY: ${{ secrets.HELPDESK_API_KEY }}
+          API_SECRET: ${{ secrets.HELPDESK_API_SECRET }}
+          USER_EMAIL: ${{ secrets.HELPDESK_USER_EMAIL }}
+          PASSWORD: ${{ secrets.HELPDESK_PASSWORD }}
+        run: |
+          for name in SITE_URL API_KEY API_SECRET USER_EMAIL PASSWORD; do
+            if [ -n "${!name}" ]; then export "TEST_RUNNER_HELPDESK_$name=${!name}"; fi
+          done
+          xcodebuild test -project ios/HelpdeskMobile.xcodeproj -scheme HelpdeskMobile \
+            -destination "id=$SIMULATOR" -resultBundlePath ios-tests.xcresult
+
+      - name: Annotate test results
+        if: always()
+        uses: mikepenz/action-junit-report@a9170d5795813c01ab4901ffb045b52bab4ab09d # v6.5.0
+        with:
+          report_paths: shared/build/test-results/iosSimulatorArm64Test/TEST-*.xml
+          check_name: iOS shared test report
+          detailed_summary: true
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ios-test-results
+          path: |
+            shared/build/reports/tests/iosSimulatorArm64Test
+            ios-tests.xcresult
 
   emulator-tests:
     runs-on: ubuntu-latest
@@ -116,7 +189,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
 
       - name: Use the sample Firebase config
-        run: cp app/google-services.json.sample app/google-services.json
+        run: cp android/google-services.json.sample android/google-services.json
 
       - name: Enable KVM
         run: |
@@ -164,7 +237,7 @@ jobs:
         if: always()
         uses: mikepenz/action-junit-report@a9170d5795813c01ab4901ffb045b52bab4ab09d # v6.5.0
         with:
-          report_paths: app/build/outputs/androidTest-results/connected/**/TEST-*.xml
+          report_paths: android/build/outputs/androidTest-results/connected/**/TEST-*.xml
           check_name: Emulator test report
           detailed_summary: true
 
@@ -174,6 +247,6 @@ jobs:
         with:
           name: emulator-test-results
           path: |
-            app/build/outputs/connected_android_test_additional_output
-            app/build/reports/androidTests/connected
+            android/build/outputs/connected_android_test_additional_output
+            android/build/reports/androidTests/connected
             logcat.txt

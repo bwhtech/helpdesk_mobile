@@ -36,9 +36,9 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/google-services.json
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          test -s app/google-services.json || { echo "GOOGLE_SERVICES_JSON secret is empty"; exit 1; }
+          test -s android/google-services.json || { echo "GOOGLE_SERVICES_JSON secret is empty"; exit 1; }
           test -s "$RUNNER_TEMP/release.jks" || { echo "RELEASE_KEYSTORE_BASE64 secret is empty"; exit 1; }
 
       - name: Build release APK
@@ -52,10 +52,10 @@ jobs:
       - name: Verify the APK is signed
         run: |
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
-          "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          "$apksigner" verify --print-certs android/build/outputs/apk/release/android-release.apk
 
       - name: Name the APK after the tag
-        run: mv app/build/outputs/apk/release/app-release.apk "HelpdeskMobile-${{ github.ref_name }}.apk"
+        run: mv android/build/outputs/apk/release/android-release.apk "HelpdeskMobile-${{ github.ref_name }}.apk"
 
       - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
