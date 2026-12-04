@@ -19,7 +19,7 @@ struct LoginScreen: View {
 
     init(
         authRepository: any AuthRepository,
-        agentRepository: any AgentRepository,
+        agentRepository: @escaping () -> any AgentRepository,
         onLoginSuccess: @escaping () -> Void,
         onCancel: (() -> Void)? = nil
     ) {

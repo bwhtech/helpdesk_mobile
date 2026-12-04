@@ -20,9 +20,9 @@ final class LoginViewModel {
     private(set) var isLoginSuccess = false
 
     private let authRepository: any AuthRepository
-    private let agentRepository: any AgentRepository
+    private let agentRepository: () -> any AgentRepository
 
-    init(authRepository: any AuthRepository, agentRepository: any AgentRepository) {
+    init(authRepository: any AuthRepository, agentRepository: @escaping () -> any AgentRepository) {
         self.authRepository = authRepository
         self.agentRepository = agentRepository
     }
@@ -105,7 +105,7 @@ final class LoginViewModel {
         }
         switch onEnum(of: result) {
         case .success:
-            try? await agentRepository.selectLoginUserAsAgent()
+            try? await agentRepository().selectLoginUserAsAgent()
             isLoading = false
             isLoginSuccess = true
         case .loading:

@@ -22,7 +22,7 @@ struct AppNavGraph: View {
                 .fullScreenCover(isPresented: $isAddingSite) {
                     LoginScreen(
                         authRepository: dependencies.authRepository,
-                        agentRepository: dependencies.agentRepository,
+                        agentRepository: { dependencies.agentRepository },
                         onLoginSuccess: showMain,
                         onCancel: { isAddingSite = false }
                     )
@@ -30,7 +30,7 @@ struct AppNavGraph: View {
             } else if isSignedIn == false {
                 LoginScreen(
                     authRepository: dependencies.authRepository,
-                    agentRepository: dependencies.agentRepository,
+                    agentRepository: { dependencies.agentRepository },
                     onLoginSuccess: showMain
                 )
             }
