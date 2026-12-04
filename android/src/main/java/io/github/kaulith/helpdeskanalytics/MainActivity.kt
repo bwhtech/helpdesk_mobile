@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import io.github.kaulith.helpdeskanalytics.data.local.credentials.CredentialsManager
 import io.github.kaulith.helpdeskanalytics.data.local.preferences.PreferencesManager
 import io.github.kaulith.helpdeskanalytics.data.remote.api.OAuthClient
 import io.github.kaulith.helpdeskanalytics.ui.navigation.PendingTicket
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
 
     private val preferencesManager: PreferencesManager by inject()
     private val oAuthRedirectHolder: OAuthRedirectHolder by inject()
+    private val credentialsManager: CredentialsManager by inject()
 
     private val pendingTicket = mutableStateOf<PendingTicket?>(null)
 
@@ -79,7 +81,8 @@ class MainActivity : ComponentActivity() {
     // The browser hands the authorization code back as a deep link, not a result.
     private fun forwardOAuthRedirect(intent: Intent?) {
         val uri = intent?.data ?: return
-        if (uri.host == OAuthClient.REDIRECT_HOST) oAuthRedirectHolder.submit(uri)
+        val isSigningIn = credentialsManager.getOAuthRequest() != null
+        if (uri.host == OAuthClient.REDIRECT_HOST && isSigningIn) oAuthRedirectHolder.submit(uri)
     }
 
     private fun requestNotificationPermissionIfNeeded() {
