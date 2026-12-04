@@ -18,6 +18,7 @@ struct HelpdeskApp: App {
             AppNavGraph()
                 .environment(dependencies)
                 .environment(themePreferences)
+                .environment(\.openURL, .webLinksOnly)
                 .helpdeskTheme(themeMode: themePreferences.themeMode, colorSchemeKey: themePreferences.colorSchemeKey)
                 .task { await themePreferences.observeThemeMode() }
                 .task { await themePreferences.observeColorScheme() }
@@ -28,6 +29,13 @@ struct HelpdeskApp: App {
         .backgroundTask(.appRefresh(TicketSync.taskIdentifier)) {
             await TicketSync.run()
         }
+    }
+}
+
+// Customers author ticket HTML, so a link outside the web set could aim the tap at another app.
+private extension OpenURLAction {
+    static let webLinksOnly = OpenURLAction { url in
+        ["http", "https", "mailto", "tel"].contains(url.scheme?.lowercased()) ? .systemAction : .discarded
     }
 }
 
