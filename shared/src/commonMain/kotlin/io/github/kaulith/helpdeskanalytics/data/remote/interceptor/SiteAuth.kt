@@ -22,3 +22,17 @@ fun siteAuth(agentSessionManager: AgentSessionManager, credentialsManager: Crede
             request.headers[HttpHeaders.Accept] = "application/json"
         }
     }
+
+/**
+ * The Authorization header for an image the app loads outside the API client, on the same
+ * rule: the read token, to the site's own host only.
+ */
+fun siteImageAuthorization(
+    url: String,
+    agentSessionManager: AgentSessionManager,
+    credentialsManager: CredentialsManager
+): String? {
+    val siteHost = credentialsManager.siteBaseUrl()?.let { parseUrl(it)?.host }
+    if (!parseUrl(url)?.host.equals(siteHost, ignoreCase = true)) return null
+    return agentSessionManager.tokenForRequest(isWrite = false)
+}

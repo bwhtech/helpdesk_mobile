@@ -33,6 +33,24 @@ private func htmlPlainText(_ html: String) -> String {
         .trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
+// The importer fetches every image, stylesheet and CSS url() it is given, and waits for each
+// on the main thread. Customers author this HTML, so no attribute reaches it but a link's
+// target, and no style or script block.
+func htmlWithoutResources(_ html: String) -> String {
+    let blocks = /<(style|script)\b[^>]*>.*?<\/\1\s*>/.ignoresCase().dotMatchesNewlines()
+    let comments = /<!--.*?-->/.dotMatchesNewlines()
+    let tags = /<(\/?[a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/
+    let linkTarget = /\shref\s*=\s*("[^"]*"|'[^']*')/.ignoresCase()
+    let unclosedTag = /<[a-zA-Z\/!?][^>]*$/
+    return html.replacing(blocks, with: "")
+        .replacing(comments, with: "")
+        .replacing(tags) { tag -> String in
+            let target = tag.1.lowercased() == "a" ? tag.2.firstMatch(of: linkTarget) : nil
+            return "<\(tag.1)\(target.map { " href=\($0.1)" } ?? "")>"
+        }
+        .replacing(unclosedTag, with: "")
+}
+
 // The HTML importer runs WebKit on the main thread, so each body is converted once, outside
 // view updates, and reused.
 @MainActor
@@ -57,7 +75,7 @@ private final class HtmlCache {
     }
 
     private func convert(_ html: String) -> AttributedString {
-        guard let data = html.data(using: .utf8),
+        guard let data = htmlWithoutResources(html).data(using: .utf8),
               let imported = try? NSAttributedString(
                   data: data,
                   options: [.documentType: NSAttributedString.DocumentType.html, .characterEncoding: String.Encoding.utf8.rawValue],

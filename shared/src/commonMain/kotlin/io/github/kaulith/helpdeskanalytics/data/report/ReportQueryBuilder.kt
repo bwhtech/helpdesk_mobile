@@ -124,13 +124,14 @@ object ReportQueryBuilder {
         val field = filter.column.frappeField ?: return emptyList()
         if (filter.column.type == ColumnType.BOOL) return emptyList()
 
-        // `_assign` holds a JSON array of emails, so an agent match is a substring match.
+        // `_assign` holds a JSON array of emails, so an agent match is a substring match;
+        // an exact one takes the quotes along, or the email also matches inside a longer one.
         if (field == ASSIGN_FIELD) {
-            val pattern = "%${filter.value}%"
+            val quoted = "%\"${filter.value}\"%"
             return when (filter.operator) {
-                FilterOperator.NOT_EQUALS -> listOf(condition(field, "not like", pattern))
-                FilterOperator.EQUALS, FilterOperator.CONTAINS ->
-                    listOf(condition(field, "like", pattern))
+                FilterOperator.NOT_EQUALS -> listOf(condition(field, "not like", quoted))
+                FilterOperator.EQUALS -> listOf(condition(field, "like", quoted))
+                FilterOperator.CONTAINS -> listOf(condition(field, "like", "%${filter.value}%"))
                 else -> emptyList()
             }
         }
