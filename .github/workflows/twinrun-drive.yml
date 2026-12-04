@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   drive:
     if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
-    uses: kaulith/twinrun/.github/workflows/drive.yml@8cd3cb1b52a90eafcc477dea37e085b816291dd1 # main
+    uses: kaulith/twinrun/.github/workflows/drive.yml@f05f21ea8433ec8942fc63ac074077712f0f09d6 # main
     permissions:
       actions: read
       contents: write
