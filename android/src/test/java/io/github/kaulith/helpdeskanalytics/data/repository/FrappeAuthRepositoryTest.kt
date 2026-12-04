@@ -12,8 +12,10 @@ import io.github.kaulith.helpdeskanalytics.testing.FakeApiServiceProvider
 import io.github.kaulith.helpdeskanalytics.testing.FakeFrappeApiService
 import io.github.kaulith.helpdeskanalytics.testing.credentialsManager
 import kotlinx.coroutines.runBlocking
+import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import io.github.kaulith.helpdeskanalytics.di.apiHttpClient
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -77,6 +79,23 @@ class FrappeAuthRepositoryTest {
 
         assertFalse(credentials.hasCredentials())
         assertFalse(credentials.hasProfile("https://support.frappe.io"))
+    }
+
+    @Test
+    fun `signing out removes the OAuth session before revoking it on the site`() = runBlocking {
+        var signedInWhenRevoked: Boolean? = null
+        site.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                signedInWhenRevoked = credentials.hasCredentials()
+                return MockResponse()
+            }
+        }
+        site.start()
+        credentials.saveOAuthLogin(site.url("/").toString().trimEnd('/'), "client", "access", "refresh")
+
+        repository(noDeviceRegistration).logout()
+
+        assertEquals(false, signedInWhenRevoked)
     }
 
     @Test
