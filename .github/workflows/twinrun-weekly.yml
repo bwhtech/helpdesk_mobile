@@ -9,14 +9,14 @@ permissions: {}
 
 jobs:
   build:
-    uses: kaulith/twinrun/.github/workflows/build.yml@ddceaaba90f8bd4d4d83b3ec402a1571f53f79c3 # main
+    uses: kaulith/twinrun/.github/workflows/build.yml@01efd111ac9bd0fcdc5599cfa5a94d259d4590ec # main
     with:
       since: 7 days ago
     permissions:
       contents: read
   drive:
     needs: build
-    uses: kaulith/twinrun/.github/workflows/drive.yml@ddceaaba90f8bd4d4d83b3ec402a1571f53f79c3 # main
+    uses: kaulith/twinrun/.github/workflows/drive.yml@01efd111ac9bd0fcdc5599cfa5a94d259d4590ec # main
     with:
       recall: true
     permissions:
