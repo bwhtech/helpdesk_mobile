@@ -110,6 +110,13 @@ interface FrappeApiService {
     ): FrappeListResponse<AgentDto>
 
     companion object {
+        /**
+         * The filter condition for an agent's tickets. `_assign` holds a JSON list of emails,
+         * so the email is matched with its quotes; without them it also matches inside a
+         * longer email.
+         */
+        fun assignedTo(agentEmail: String): String = """["_assign","like","%\"$agentEmail\"%"]"""
+
         const val TEAM_FIELDS = "[\"name\",\"team_name\"]"
 
         const val AGENT_FIELDS = "[\"name\",\"agent_name\",\"user\",\"is_active\",\"user_image\"]"

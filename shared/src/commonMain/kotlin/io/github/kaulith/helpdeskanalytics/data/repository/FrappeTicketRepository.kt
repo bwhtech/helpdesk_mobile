@@ -238,7 +238,7 @@ class FrappeTicketRepository(
      * both and summing keeps the exact date wherever one exists.
      */
     private fun finishedFilters(agentEmail: String, bounds: ClosedRange<LocalDate>?): List<String> {
-        val assigned = """["_assign","like","%$agentEmail%"]"""
+        val assigned = FrappeApiService.assignedTo(agentEmail)
         val resolvedOrClosed = """["status","in",["${Status.RESOLVED.value}","${Status.CLOSED.value}"]]"""
         if (bounds == null) {
             return listOf(jsonArray(assigned, resolvedOrClosed))
@@ -356,7 +356,7 @@ class FrappeTicketRepository(
     private suspend fun fetchAgentTickets(agentEmail: String): List<Ticket> {
         val siteTimeZone = apiServiceProvider.siteTimeZone()
         val tickets = apiServiceProvider.getService()
-            .getTickets(filters = """[["_assign","like","%$agentEmail%"]]""")
+            .getTickets(filters = jsonArray(FrappeApiService.assignedTo(agentEmail)))
             .data.map { dto -> dto.toDomain(siteTimeZone) }
         agentTicketsMutex.withLock {
             agentTicketsByEmail[agentEmail] = TimestampedTickets(tickets, Clock.System.now().toEpochMilliseconds())

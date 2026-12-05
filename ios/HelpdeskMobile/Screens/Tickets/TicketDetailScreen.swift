@@ -472,9 +472,7 @@ private struct AttachmentCard: View {
     var body: some View {
         VStack(spacing: 0) {
             if attachment.isImage {
-                AsyncImage(url: URL(string: attachment.url)) { image in
-                    image.resizable().scaledToFit()
-                } placeholder: {
+                SiteImage(url: attachment.url) {
                     Image(systemName: "photo").foregroundStyle(colors.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, minHeight: 96, maxHeight: 240)
@@ -506,9 +504,7 @@ private struct FullScreenImage: View {
 
     var body: some View {
         NavigationStack {
-            AsyncImage(url: URL(string: attachment.url)) { image in
-                image.resizable().scaledToFit()
-            } placeholder: {
+            SiteImage(url: attachment.url) {
                 ProgressView().tint(.white)
             }
             .padding(Spacing.base)

@@ -75,7 +75,7 @@ class ReportEngineTest {
             base.copy(assignees = listOf("ann@x.io", "bob@x.io")),
             base.copy(id = "2", assignees = listOf("ann@x.io"))
         )
-        val bob = ReportFilter(ReportColumn.AGENT, FilterOperator.EQUALS, "bob")
+        val bob = ReportFilter(ReportColumn.AGENT, FilterOperator.EQUALS, "bob@x.io")
 
         assertEquals(listOf(listOf("1")), detail(idOnly.copy(filters = listOf(bob)), tickets).groups.single().rows)
         assertEquals(

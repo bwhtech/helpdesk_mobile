@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
@@ -75,6 +76,18 @@ class ReportBuilderViewModelTest {
         val config = config { it.columns == listOf(ReportColumn.ID) }
         assertEquals(listOf(ReportColumn.ID), config.columns)
         assertEquals(listOf(ReportAggregate(AggregateFunction.COUNT)), config.aggregates)
+    }
+
+    @Test
+    fun `removing an aggregate hides the rows fetched for the old ones`() = runTest {
+        viewModel.setMode(ReportMode.SUMMARY)
+        viewModel.addAggregate(ReportAggregate(AggregateFunction.COUNT))
+        viewModel.uiState.first { it.result?.headers?.size == 3 }
+
+        dataRepository.answers = false
+        viewModel.removeAggregate(1)
+
+        assertNull(viewModel.uiState.first { it.config.aggregates.size == 1 }.result)
     }
 
     @Test

@@ -3,6 +3,7 @@ package io.github.kaulith.helpdeskanalytics.data.remote.api
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import io.github.kaulith.helpdeskanalytics.data.remote.dto.UpdateTicketRequest
+import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.siteImageAuthorization
 import io.github.kaulith.helpdeskanalytics.di.apiHttpClient
 import io.github.kaulith.helpdeskanalytics.testing.FakeAgentSessionManager
 import io.github.kaulith.helpdeskanalytics.testing.credentialsManager
@@ -15,6 +16,7 @@ import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -93,6 +95,13 @@ class RequestShapeTest {
 
         assertEquals("token key:secret", site.takeRequest().headers["Authorization"])
         assertEquals("token agent:write", site.takeRequest().headers["Authorization"])
+    }
+
+    @Test
+    fun `an image on another host gets no token`() {
+        credentials.saveCredentials("https://helpdesk.example.com", "key", "secret")
+
+        assertNull(siteImageAuthorization("https://tracker.example.net/pixel.png", agentSessionManager, credentials))
     }
 
     @Test
