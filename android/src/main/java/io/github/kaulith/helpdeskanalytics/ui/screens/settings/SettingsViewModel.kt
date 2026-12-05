@@ -10,6 +10,7 @@ import io.github.kaulith.helpdeskanalytics.domain.repository.AgentRepository
 import io.github.kaulith.helpdeskanalytics.domain.repository.AuthRepository
 import io.github.kaulith.helpdeskanalytics.domain.repository.TicketRepository
 import io.github.kaulith.helpdeskanalytics.util.Result
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +40,7 @@ class SettingsViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
+    private var logoutJob: Job? = null
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {
@@ -144,7 +146,8 @@ class SettingsViewModel(
     }
 
     fun logout(onSiteChanged: () -> Unit = {}, onLogout: () -> Unit) {
-        viewModelScope.launch {
+        if (logoutJob?.isActive == true) return
+        logoutJob = viewModelScope.launch {
             repository.clearCache()
             authRepository.logout()
             _uiState.update { it.copy(showLogoutDialog = false) }
