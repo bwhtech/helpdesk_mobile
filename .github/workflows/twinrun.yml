@@ -1,10 +1,13 @@
 name: twinrun
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [develop]
 
 permissions:
   contents: read
 
 jobs:
   build:
-    uses: kaulith/twinrun/.github/workflows/build.yml@d8533fee80939014c32f3e3081c6c710b5631654 # main
+    uses: kaulith/twinrun/.github/workflows/build.yml@ddceaaba90f8bd4d4d83b3ec402a1571f53f79c3 # main

@@ -35,6 +35,7 @@ screens:
     identity:
       text: Ranking
       selected: true
+ai:
 smoke:
   - tickets
   - leaderboard
