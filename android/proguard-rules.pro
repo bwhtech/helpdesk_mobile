@@ -21,12 +21,6 @@
 -keep class * extends androidx.room.RoomDatabase
 -dontwarn androidx.room.paging.**
 
-# Koin
--keep class org.koin.** { *; }
--keepclassmembers class * {
-    public <init>(...);
-}
-
 # Compose runtime keeps itself; nothing extra needed.
 
 # Coil
