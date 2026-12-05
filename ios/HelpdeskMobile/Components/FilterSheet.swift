@@ -230,11 +230,11 @@ private struct DateValueRow: View {
     private var pickedDay: Date? {
         guard let value = Int64(millis) else { return nil }
         let utcDay = Self.utc.dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: TimeInterval(value) / 1000))
-        return Calendar.current.date(from: utcDay)
+        return Calendar(identifier: .gregorian).date(from: utcDay)
     }
 
     private static func utcMillis(of date: Date) -> String {
-        let day = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let day = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
         let midnight = utc.date(from: day) ?? date
         return String(Int64(midnight.timeIntervalSince1970 * 1000))
     }
