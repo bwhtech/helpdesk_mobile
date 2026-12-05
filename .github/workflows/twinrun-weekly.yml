@@ -1,0 +1,25 @@
+name: twinrun weekly recall
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    uses: kaulith/twinrun/.github/workflows/build.yml@d8533fee80939014c32f3e3081c6c710b5631654 # main
+    with:
+      since: 7 days ago
+    permissions:
+      contents: read
+  drive:
+    needs: build
+    uses: kaulith/twinrun/.github/workflows/drive.yml@d8533fee80939014c32f3e3081c6c710b5631654 # main
+    with:
+      recall: true
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
