@@ -9,6 +9,9 @@ build:
     && ./gradlew :$module:assembleDebug
     && mkdir -p build && cp $module/build/outputs/apk/debug/$module-debug.apk build/twinrun-debug.apk
   apk: build/twinrun-debug.apk
+  classes:
+    - android/build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes
+    - shared/build/classes/kotlin/android/main
 backend:
   hosts:
     - dev.localhost
@@ -32,3 +35,6 @@ screens:
     identity:
       text: Ranking
       selected: true
+smoke:
+  - tickets
+  - leaderboard
