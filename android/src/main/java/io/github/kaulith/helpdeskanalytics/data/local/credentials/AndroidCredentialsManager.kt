@@ -19,6 +19,7 @@ fun CredentialsManager(context: Context, aead: Aead, profileStore: ProfileStore)
 
 fun CredentialsManager.Companion.keystoreAead(context: Context): Aead {
     AeadConfig.register()
+    deleteCredentialsWithoutMasterKey(context)
     return AndroidKeysetManager.Builder()
         .withSharedPref(context, KEYSET_NAME, Constants.CREDENTIALS_KEYSET_PREFERENCES_NAME)
         .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
@@ -28,8 +29,28 @@ fun CredentialsManager.Companion.keystoreAead(context: Context): Aead {
         .getPrimitive(RegistryConfiguration.get(), Aead::class.java)
 }
 
+/**
+ * A phone-to-phone transfer copies the keyset and what it encrypted, but never the Keystore
+ * key that unwraps the keyset, so none of it can be read again. It is all deleted and the
+ * user signs in again.
+ */
+private fun deleteCredentialsWithoutMasterKey(context: Context) {
+    val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+    if (keyStore.containsAlias(MASTER_KEY_ALIAS)) return
+    val profileStore = ProfileStore(context)
+    (profileStore.profileIds() + ProfileStore.FIRST_PROFILE_ID).forEach { profileId ->
+        context.deleteSharedPreferences(
+            ProfileStore.storageName(Constants.CREDENTIALS_PREFERENCES_NAME, profileId)
+        )
+        profileStore.remove(profileId)
+    }
+    context.deleteSharedPreferences(Constants.OAUTH_REQUEST_PREFERENCES_NAME)
+    context.deleteSharedPreferences(Constants.CREDENTIALS_KEYSET_PREFERENCES_NAME)
+}
+
 private const val KEYSET_NAME = "credentials_keyset"
 private const val MASTER_KEY_ALIAS = "helpdesk_credentials_master_key"
+private const val ANDROID_KEYSTORE = "AndroidKeyStore"
 
 /** Every profile has a preferences file of its own, encrypted with Tink under a Keystore key. */
 class AndroidCredentialsManager(
@@ -246,7 +267,6 @@ class AndroidCredentialsManager(
     private fun agentLoginSessionPref(email: String) = "agent_login_session_$email"
 
     companion object {
-        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val OLD_PREFERENCES_NAME = "helpdesk_secure_prefs"
         private const val OLD_MASTER_KEY_ALIAS = "_androidx_security_master_key_"
         private const val KEY_SITE_URL = "site_url"

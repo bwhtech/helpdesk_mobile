@@ -12,16 +12,18 @@ build:
 backend:
   hosts:
     - dev.localhost
+    - helpdesk-mb.fsn.frappe.cloud
   har: .github/twinrun/dashboard.har
 signIn: .github/twinrun/flows/sign_in.yaml
 ignore:
   - ios/**
 screens:
-  - id: ticket_detail
-    deepLink: helpdesk://ticket/0253
+  - id: tickets
+    deepLink: helpdesk://tickets
     identity:
-      text: Ticket ID
-  - id: ticket_detail_from_list
+      text: Tickets
+      selected: true
+  - id: ticket_detail
     flow: .github/twinrun/flows/ticket_detail.yaml
     identity:
       text: Ticket ID

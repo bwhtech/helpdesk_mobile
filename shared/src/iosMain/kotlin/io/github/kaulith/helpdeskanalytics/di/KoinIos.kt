@@ -9,6 +9,7 @@ import io.github.kaulith.helpdeskanalytics.data.local.preferences.createPreferen
 import io.github.kaulith.helpdeskanalytics.data.local.profiles.ProfileStore
 import io.github.kaulith.helpdeskanalytics.data.local.profiles.UserDefaultsProfileStorage
 import io.github.kaulith.helpdeskanalytics.data.remote.api.DeviceRegistration
+import io.github.kaulith.helpdeskanalytics.data.remote.interceptor.siteImageAuthorization
 import io.github.kaulith.helpdeskanalytics.domain.repository.AgentRepository
 import io.github.kaulith.helpdeskanalytics.domain.repository.AuthRepository
 import io.github.kaulith.helpdeskanalytics.domain.repository.ReportDataRepository
@@ -88,4 +89,6 @@ object Repositories : KoinComponent {
     val reportData: ReportDataRepository get() = get()
     val preferences: PreferencesManager get() = get()
     val credentials: CredentialsManager get() = get()
+
+    fun imageAuthorization(url: String): String? = siteImageAuthorization(url, get(), credentials)
 }

@@ -15,6 +15,7 @@ import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportConfig
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportData
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportFilter
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportMode
+import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportQuery
 import io.github.kaulith.helpdeskanalytics.domain.model.report.ReportResult
 import io.github.kaulith.helpdeskanalytics.domain.model.report.SortDirection
 import io.github.kaulith.helpdeskanalytics.domain.repository.AgentRepository
@@ -60,7 +61,7 @@ class ReportBuilderViewModel(
 ) : ViewModel() {
 
     private val _config = MutableStateFlow(ReportConfig())
-    private val _data = MutableStateFlow<ReportData?>(null)
+    private val _data = MutableStateFlow<Pair<ReportQuery, ReportData>?>(null)
     private val _loading = MutableStateFlow(true)
     private val _error = MutableStateFlow<String?>(null)
     private val _templateError = MutableStateFlow<String?>(null)
@@ -78,7 +79,9 @@ class ReportBuilderViewModel(
     ) { config, data, loading, error, name ->
         ReportBuilderUiState(
             config = config,
-            result = data?.let { ReportEngine.build(config, it) },
+            // Rows of another query do not line up with this config's aggregates.
+            result = data?.takeIf { it.first == ReportQueryBuilder.build(config) }
+                ?.let { ReportEngine.build(config, it.second) },
             isLoading = loading,
             error = error,
             templateName = name
@@ -89,17 +92,17 @@ class ReportBuilderViewModel(
 
     // Only the query shape reaches the network; picking columns reprojects rows already fetched.
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val reportData: Flow<Result<ReportData>> = _config
+    private val reportData: Flow<Pair<ReportQuery, Result<ReportData>>> = _config
         .map { ReportQueryBuilder.build(it) }
         .distinctUntilChanged()
-        .flatMapLatest { reportDataRepository.runReport(it) }
+        .flatMapLatest { query -> reportDataRepository.runReport(query).map { query to it } }
 
     init {
         viewModelScope.launch {
-            reportData.collect { result ->
+            reportData.collect { (query, result) ->
                 when (result) {
                     is Result.Success -> {
-                        _data.value = result.data
+                        _data.value = query to result.data
                         _loading.value = false
                         _error.value = null
                     }

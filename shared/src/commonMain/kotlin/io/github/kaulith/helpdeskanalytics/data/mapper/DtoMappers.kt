@@ -41,7 +41,7 @@ fun TicketDto.toDomain(siteTimeZone: TimeZone): Ticket {
         resolvedAt = resolutionDate?.let { parseFrappeDateTimeOrNull(it, siteTimeZone) },
         lastAgentResponseAt = lastAgentResponse?.let { parseFrappeDateTimeOrNull(it, siteTimeZone) },
         customerName = contact,
-        customerId = customer ?: raisedBy,
+        customerId = customer,
         assignees = assignees,
         responseBy = responseBy?.let { parseFrappeDateTimeOrNull(it, siteTimeZone) },
         resolutionBy = resolutionBy?.let { parseFrappeDateTimeOrNull(it, siteTimeZone) },

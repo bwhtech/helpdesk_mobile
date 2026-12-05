@@ -160,15 +160,16 @@ object ReportEngine {
         }
     }
 
-    /** Mirrors the server's `_assign like %value%`: any assignee counts, not just the first. */
+    /** Mirrors the server's `_assign` conditions: any assignee counts, not just the first. */
     private fun matchesAgent(ticket: Ticket, filter: ReportFilter): Boolean {
         val target = filter.value.trim()
         if (target.isEmpty()) return true
         val assignees = ticket.assignees.ifEmpty { listOfNotNull(ticket.assignedTo) }
-        val hit = assignees.any { it.contains(target, true) }
+        val isAssigned = assignees.any { it.equals(target, true) }
         return when (filter.operator) {
-            FilterOperator.NOT_EQUALS -> !hit
-            FilterOperator.EQUALS, FilterOperator.CONTAINS -> hit
+            FilterOperator.NOT_EQUALS -> !isAssigned
+            FilterOperator.EQUALS -> isAssigned
+            FilterOperator.CONTAINS -> assignees.any { it.contains(target, true) }
             else -> true
         }
     }

@@ -71,11 +71,26 @@ class TicketPollerTest {
         assertEquals(listOf("Customer replied #77595"), postedTitles())
     }
 
+    @Test
+    fun `a ticket of an agent whose email ends with this one raises no alert`() = runBlocking {
+        service.tickets = listOf(ticketDto("77595"))
+        poller.poll()
+
+        service.tickets = listOf(ticketDto("77595"), ticketDto("77596", assign = """["nirahul.agrawal@frappe.io"]"""))
+        poller.poll()
+
+        assertEquals(emptyList<String>(), postedTitles())
+    }
+
     private fun postedTitles() =
         shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications
             .map { it.extras.getString(Notification.EXTRA_TITLE) }
 
-    private fun ticketDto(name: String, lastCustomerResponse: String? = null) = TicketDto(
+    private fun ticketDto(
+        name: String,
+        lastCustomerResponse: String? = null,
+        assign: String = """["rahul.agrawal@frappe.io"]"""
+    ) = TicketDto(
         name = name,
         subject = "making pdf",
         status = "Open",
@@ -89,7 +104,7 @@ class TicketPollerTest {
         raisedBy = "firstmoondubai@hotmail.com",
         contact = null,
         customer = null,
-        assign = """["rahul.agrawal@frappe.io"]""",
+        assign = assign,
         responseBy = null,
         resolutionBy = null,
         firstResponseTime = null,
