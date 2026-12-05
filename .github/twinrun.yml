@@ -35,6 +35,16 @@ screens:
     identity:
       text: Ranking
       selected: true
+  - id: tickets_sort_menu
+    stateOf: tickets
+    flow: .github/twinrun/flows/tickets_sort_menu.yaml
+    identity:
+      text: Oldest First
+  - id: leaderboard_period_menu
+    stateOf: leaderboard
+    flow: .github/twinrun/flows/leaderboard_period_menu.yaml
+    identity:
+      text: Custom range...
 ai:
 smoke:
   - tickets
