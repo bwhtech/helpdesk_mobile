@@ -173,7 +173,7 @@ private struct AgentRow: View {
     var body: some View {
         HStack(spacing: Spacing.md) {
             RankBadge(rank: Int(agent.rank))
-            InitialsAvatar(name: agent.agentName, isSelected: agent.isCurrentUser || agent.rank <= 3)
+            InitialsAvatar(name: agent.agentName, isSelected: agent.isCurrentUser)
             VStack(alignment: .leading, spacing: 2) {
                 Text(agent.agentName)
                     .font(.headline)
