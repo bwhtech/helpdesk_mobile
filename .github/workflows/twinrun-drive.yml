@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   drive:
     if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
-    uses: kaulith/twinrun/.github/workflows/drive.yml@7794128f9acbdafd9636b6ecbe3f3c9fcebd6fa1 # main
+    uses: kaulith/twinrun/.github/workflows/drive.yml@1a8d132d48c404cf672892454c3227a124c3365a # main
     secrets:
       TWINRUN_SIGN_IN: ${{ secrets.TWINRUN_SIGN_IN }}
     permissions:
@@ -20,7 +20,7 @@ jobs:
 
   drive-ios:
     if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
-    uses: kaulith/twinrun/.github/workflows/drive.yml@7794128f9acbdafd9636b6ecbe3f3c9fcebd6fa1 # main
+    uses: kaulith/twinrun/.github/workflows/drive.yml@1a8d132d48c404cf672892454c3227a124c3365a # main
     with:
       ios: true
     permissions:
