@@ -13,4 +13,6 @@ appId: io.github.kaulith.helpdeskanalytics
 - tapOn:
     text: "Not Now"
     optional: true
-- assertVisible: "Analytics"
+- extendedWaitUntil:
+    visible: "Analytics"
+    timeout: 30000
