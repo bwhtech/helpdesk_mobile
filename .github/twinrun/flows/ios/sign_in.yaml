@@ -3,6 +3,10 @@ appId: io.github.kaulith.helpdeskanalytics
 - tapOn: "Use an API key instead"
 - waitForAnimationToEnd
 - longPressOn: "https://support.frappe.io"
+# the long press can leave the cursor inside the URL; selecting all lets the erase take the whole of it
+- tapOn:
+    text: "Select All"
+    optional: true
 - eraseText: 40
 - inputText: "https://dev.localhost"
 - pressKey: Enter
