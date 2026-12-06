@@ -10,6 +10,11 @@ appId: io.github.kaulith.helpdeskanalytics
 - pressKey: Enter
 - inputText: "replay-secret"
 - pressKey: Enter
+# iOS may offer to save the password, before or after the dashboard shows
+- extendedWaitUntil:
+    visible: "Not Now"
+    timeout: 20000
+    optional: true
 - tapOn:
     text: "Not Now"
     optional: true
