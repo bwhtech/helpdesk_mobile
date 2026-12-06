@@ -1,0 +1,16 @@
+appId: io.github.kaulith.helpdeskanalytics
+---
+- tapOn: "Use an API key instead"
+- waitForAnimationToEnd
+- longPressOn: "https://support.frappe.io"
+- eraseText: 40
+- inputText: "https://dev.localhost"
+- pressKey: Enter
+- inputText: "replay-key"
+- pressKey: Enter
+- inputText: "replay-secret"
+- pressKey: Enter
+- tapOn:
+    text: "Not Now"
+    optional: true
+- assertVisible: "Analytics"
