@@ -49,3 +49,30 @@ ai:
 smoke:
   - tickets
   - leaderboard
+ios:
+  app:
+    id: io.github.kaulith.helpdeskanalytics
+  build:
+    command: >-
+      (command -v xcodegen > /dev/null || brew install xcodegen)
+      && cp android/google-services.json.sample android/google-services.json
+      && xcodegen generate --spec ios/project.yml --quiet
+      && GRADLE_OPTS=-Dorg.gradle.daemon=false xcodebuild build -project ios/HelpdeskMobile.xcodeproj
+      -scheme HelpdeskMobile -configuration Debug -sdk iphonesimulator
+      -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios -quiet
+      && ditto -c -k --keepParent build/ios/Build/Products/Debug-iphonesimulator/Helpdesk.app build/twinrun-ios.zip
+    app: build/twinrun-ios.zip
+  signIn: .github/twinrun/flows/ios/sign_in.yaml
+  ignore:
+    - android/**
+  screens:
+    - id: tickets
+      deepLink: helpdesk://tickets
+      identity:
+        text: Tickets
+        selected: true
+    - id: leaderboard
+      flow: .github/twinrun/flows/ios/leaderboard.yaml
+      identity:
+        text: Ranking
+        selected: true
