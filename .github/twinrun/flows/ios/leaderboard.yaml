@@ -1,6 +1,7 @@
 appId: io.github.kaulith.helpdeskanalytics
 ---
 - tapOn: "Ranking"
+# a slow runner took over 30s to answer the leaderboard's count per agent
 - extendedWaitUntil:
     visible: "Rank 1, .*"
-    timeout: 30000
+    timeout: 90000
