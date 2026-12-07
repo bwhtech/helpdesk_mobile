@@ -22,6 +22,15 @@ appId: io.github.kaulith.helpdeskanalytics
 - tapOn:
     text: "Not Now"
     optional: true
+# on a slow runner the offer can come after the wait above, and it hides the dashboard while it shows
+- repeat:
+    while:
+      notVisible: "Analytics"
+    times: 5
+    commands:
+      - tapOn:
+          text: "Not Now"
+          optional: true
 - extendedWaitUntil:
     visible: "Analytics"
     timeout: 30000
