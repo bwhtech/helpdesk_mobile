@@ -10,9 +10,9 @@ permissions:
 
 jobs:
   build:
-    uses: kaulith/twinrun/.github/workflows/build.yml@b9d9e2cc00597386f5b5f022725c8a5320e844bd # main
+    uses: kaulith/twinrun/.github/workflows/build.yml@3dd15c078a840dff9152edc836a705bb4f65f81f # main
 
   build-ios:
-    uses: kaulith/twinrun/.github/workflows/build.yml@b9d9e2cc00597386f5b5f022725c8a5320e844bd # main
+    uses: kaulith/twinrun/.github/workflows/build.yml@3dd15c078a840dff9152edc836a705bb4f65f81f # main
     with:
       ios: true
