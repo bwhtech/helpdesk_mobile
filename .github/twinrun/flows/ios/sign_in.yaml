@@ -2,16 +2,23 @@ appId: io.github.kaulith.helpdeskanalytics
 ---
 - tapOn: "Use an API key instead"
 - waitForAnimationToEnd
-- longPressOn: "https://support.frappe.io"
-# the long press can leave the cursor inside the URL; selecting all lets the erase take the whole of it
-- tapOn:
-    text: "Select All"
-    optional: true
-- eraseText: 40
+# a second tap on the focused field opens the edit menu; Select All clears it wherever the cursor landed
+- tapOn: "https://support.frappe.io"
+- waitForAnimationToEnd
+- tapOn: "https://support.frappe.io"
+- extendedWaitUntil:
+    visible: "Select All"
+    timeout: 15000
+- tapOn: "Select All"
+- eraseText: 1
 - inputText: "https://dev.localhost"
+- assertVisible: "https://dev.localhost"
 - pressKey: Enter
+# a slow runner typed into the next field before Enter had moved focus there
+- waitForAnimationToEnd
 - inputText: "replay-key"
 - pressKey: Enter
+- waitForAnimationToEnd
 - inputText: "replay-secret"
 - pressKey: Enter
 # iOS may offer to save the password, before or after the dashboard shows
