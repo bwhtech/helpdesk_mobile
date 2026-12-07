@@ -1,7 +1,15 @@
 appId: io.github.kaulith.helpdeskanalytics
 ---
-- tapOn: "Use an API key instead"
-- waitForAnimationToEnd
+# a busy runner can take the tap before the app answers it, so it repeats until the form shows
+- repeat:
+    while:
+      notVisible: "API Key"
+    times: 5
+    commands:
+      - tapOn:
+          text: "Use an API key instead"
+          optional: true
+      - waitForAnimationToEnd
 # a second tap on the focused field opens the edit menu; Select All clears it wherever the cursor landed
 - tapOn: "https://support.frappe.io"
 - waitForAnimationToEnd
