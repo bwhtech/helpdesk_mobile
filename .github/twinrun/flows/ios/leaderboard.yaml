@@ -1,3 +1,6 @@
 appId: io.github.kaulith.helpdeskanalytics
 ---
 - tapOn: "Ranking"
+- extendedWaitUntil:
+    visible: "Rank 1, .*"
+    timeout: 30000
